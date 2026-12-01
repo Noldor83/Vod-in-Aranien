@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schwarzer Jakob</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: verrucht, kokett, Kerzenlicht im Boronsberger Gewölbe
+   IDEA: ein Spieltisch, an dem man selbst sitzt – Vods Hände, Selinde gegenüber
+   PICTURE: die ganze Bühne; Selinde oben, grüner Filz unten, Karten im Fächer
+   COLOUR and TYPE: Nachtblau-Schwarz, Burgunder, Filzgrün, Pergament; Fraktur + Cormorant
+   LAYOUT: feste 960×540-Bühne, skaliert ins Querformat */
+:root{color-scheme:dark;--bg:#07080c;--ink:#efe3c8;--gold:#c9a25a;--red:#7a1622;--felt:#1d4a33}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:clip;overscroll-behavior:none;font:17px/1.35 "Cormorant Garamond",Georgia,serif;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;overflow:clip}
+#stage{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:center;overflow:clip;
+ background:radial-gradient(ellipse 60% 55% at 50% 38%,#2a2430 0%,#15141c 45%,#08090d 100%)}
+#hall{position:absolute;inset:0;width:960px;height:540px;object-fit:cover}
+#scene{position:absolute;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.picks{display:flex;gap:14px;justify-content:center;margin:10px 0 4px}
+.pick{width:108px;padding:6px;border-radius:12px;background:#e2d3b0;border:2px solid #b9a172;color:#2a1a12;min-height:0;box-shadow:none;font-size:17px}
+.pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;filter:grayscale(1) brightness(.75)}
+.pick[aria-pressed=true]{border-color:#7a1622;background:#f6ecd4}.pick[aria-pressed=true] img{filter:none}
+#vignette{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 75% 85% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.card{position:absolute;width:84px;height:120px;left:0;top:0;transition:transform .42s cubic-bezier(.2,.8,.2,1);will-change:transform;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+.card.sm{width:56px;height:80px}
+.card svg{width:100%;height:100%;display:block}
+.card.flip svg{animation:flip .36s ease}
+@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+#hud{position:absolute;left:18px;top:12px;display:flex;gap:14px;align-items:center;z-index:30}
+.purse{display:flex;align-items:center;gap:8px;background:rgba(10,8,10,.72);border:1px solid #5a4523;border-radius:22px;padding:5px 14px 5px 6px;font-weight:700;font-size:19px}
+.coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9962e 55%,#7a5512);box-shadow:inset 0 0 0 2px #8a6420}
+.bet{font-size:16px;opacity:.85}
+.bub{position:absolute;width:205px;padding:10px 13px;background:#efe3c8;color:#2a1a12;border-radius:12px;font-size:16px;line-height:1.25;
+ box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:30;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none}
+.bub.on{opacity:1;transform:none}
+.bub b{display:block;font-family:"UnifrakturMaguntia",serif;font-weight:400;font-size:17px;color:var(--red);margin-bottom:1px}
+.bub::after{content:"";position:absolute;border:8px solid transparent}
+#bSe::after{right:-20px;top:22px;border-left:14px solid #efe3c8}
+#bIl::after{left:60px;top:-20px;border-bottom:14px solid #efe3c8}
+#bAl::after{left:60px;top:-20px;border-bottom:14px solid #efe3c8}
+#panel{position:absolute;left:12px;bottom:12px;z-index:30;display:flex;gap:8px;align-items:flex-end}
+#top{position:absolute;right:14px;top:12px;z-index:30;display:flex;gap:8px}#top button{min-height:34px;font-size:15px;padding:2px 12px}
+#panel #hit,#panel #stand{width:104px}
+button{font:700 18px "Cormorant Garamond",Georgia,serif;color:var(--ink);background:linear-gradient(#4a1620,#2c0b12);border:1px solid #9a7536;border-radius:10px;min-height:44px;padding:6px 10px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+button.alt{background:rgba(20,16,18,.8);font-size:16px;min-height:38px}
+.chips{display:flex;gap:8px}
+.chip{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;font-size:17px;color:#3a2405;border:0;
+ background:radial-gradient(circle at 35% 30%,#fff0b8,#d6a43a 55%,#86601a);box-shadow:inset 0 0 0 3px #8a6420,inset 0 0 0 6px #e8c36a,0 3px 8px rgba(0,0,0,.6)}
+.label{font-size:15px;text-align:center;opacity:.85;text-shadow:0 1px 3px #000}
+.val{position:absolute;z-index:25;font-weight:700;font-size:18px;background:rgba(8,8,10,.78);border:1px solid #5a4523;border-radius:14px;padding:1px 11px;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .3s}
+.val.on{opacity:1}
+#banner{position:absolute;left:50%;top:340px;transform:translate(-50%,-50%) scale(.8);z-index:40;text-align:center;opacity:0;transition:all .35s;pointer-events:none;
+ font-family:"UnifrakturMaguntia",serif;font-size:50px;color:#f3d98e;text-shadow:0 0 18px rgba(0,0,0,.95),0 2px 0 #3a0d14}
+#banner small{display:block;font:700 22px "Cormorant Garamond",serif;color:var(--ink)}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.screen{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,4,7,.8)}
+.screen.on{display:flex}
+.sheet{width:460px;max-height:520px;overflow:auto;background:#efe3c8;color:#2a1a12;border-radius:16px;padding:22px 26px;box-shadow:0 12px 40px rgba(0,0,0,.7);text-align:center}
+.sheet h1{font:400 50px/1 "UnifrakturMaguntia",serif;color:var(--red);margin:0 0 6px}
+.sheet h2{font:400 30px/1.1 "UnifrakturMaguntia",serif;color:var(--red);margin:0 0 10px}
+.sheet p{margin:6px 0}
+.sheet button{margin:6px 4px 0}
+.sheet input{font:600 18px "Cormorant Garamond",serif;width:220px;padding:8px 10px;border:1px solid #8a6a3a;border-radius:8px;background:#fff8e6;color:#2a1a12}
+ol.board{text-align:left;margin:8px auto;padding-left:28px;max-width:300px;font-size:18px}
+ol.board li span{float:right;font-weight:700}
+.muted{font-size:15px;opacity:.75}
+#turn{position:fixed;inset:0;display:none;z-index:99;background:#07080c;color:var(--ink);align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px}
+@media (orientation:portrait){#turn{display:flex}}
+@media (prefers-reduced-motion:reduce){.card,#bubble,#banner,#selinde{transition:none}.card.flip svg{animation:none}}
+</style>
+</head>
+<body>
+<div id="turn"><div><div style="font:400 44px UnifrakturMaguntia,serif;color:#c9a25a">Schwarzer Jakob</div><p>Bitte das Handy quer halten.</p></div></div>
+<div id="wrap"><div id="stage">
+ <img id="hall" src="hall.jpg" alt="">
+ <img id="scene" src="t_all.jpg" alt="Spieltisch mit Ilana, Alrigio und Selinde">
+ <div id="vignette"></div>
+ <div id="cards"></div>
+ <div id="hud"><div class="purse"><span class="coin"></span><span id="purse">100</span> Dukaten</div><div class="bet" id="betlbl"></div><button id="rulesBtn" class="alt" style="min-height:32px;font-size:15px;padding:2px 12px">Regelwerk</button></div>
+ <div class="bub" id="bSe"><b>Selinde</b><span></span></div>
+ <div class="bub" id="bIl"><b>Ilana</b><span></span></div>
+ <div class="bub" id="bAl"><b>Alrigio</b><span></span></div>
+ <div id="vval" class="val" style="left:560px;top:410px"></div>
+ <div id="bval" class="val" style="left:400px;top:412px"></div>
+ <div id="val-ilana" class="val" style="left:150px;top:350px"></div>
+ <div id="val-alrigio" class="val" style="left:810px;top:350px"></div>
+ <div id="banner"></div>
+ <div id="top"><button id="music" class="alt" aria-pressed="false">♪ Geräusche</button><button id="showBoard" class="alt">Bestenliste</button><button id="leave" class="alt">Aufstehen</button></div>
+ <div id="panel">
+  <div id="betbox"><div class="label">Einsatz</div>
+   <div class="chips"><button class="chip" data-b="5">5</button><button class="chip" data-b="10">10</button><button class="chip" data-b="25">25</button></div>
+  </div>
+  <button id="hit" disabled>Karte</button>
+  <button id="stand" disabled>Stopp</button>
+  <button id="next" style="display:none">Nächste Runde</button>
+ </div>
+
+ <div class="screen on" id="intro"><div class="sheet">
+  <h1>Schwarzer Jakob</h1>
+  <p class="muted">Spielhaus „Zum Schwarzen Jakob“, Boronsberg</p>
+  <p style="margin-top:6px">Kerzenrauch, gedämpftes Gelächter, das Klirren von Dukaten. Am letzten freien Tisch liegen die Karten schon bereit.</p>
+  <p class="muted" style="margin-top:10px">Wer sitzt mit am Tisch? (mindestens eine Person)</p>
+  <div class="picks"><button class="pick" data-id="ilana" aria-pressed="true"><img src="p_ilana.jpg" alt="">Ilana</button><button class="pick" data-id="alrigio" aria-pressed="true"><img src="p_alrigio.jpg" alt="">Alrigio</button><button class="pick" data-id="selinde" aria-pressed="true"><img src="p_selinde.jpg" alt="">Selinde</button></div>
+  <button id="sit">Platz nehmen</button>
+  <button id="introBoard" class="alt">Bestenliste</button>
+ </div></div>
+ <div class="screen" id="end"><div class="sheet">
+  <h2 id="endTitle">Ihr steht auf</h2>
+  <p id="endText"></p>
+  <div id="saveBox">
+   <p class="muted">Name für die Bestenliste (höchstens 16 Zeichen)</p>
+   <input id="name" maxlength="16" autocomplete="off" placeholder="Vod">
+   <br><button id="save">Eintragen</button>
+  </div>
+  <p id="saveMsg" class="muted"></p>
+  <button id="again">Neues Spiel</button>
+ </div></div>
+ <div class="screen" id="rules"><div class="sheet" style="text-align:left">
+  <h2 style="text-align:center">Regelwerk</h2>
+  <ul style="padding-left:20px;margin:6px 0">
+   <li>Ziel: näher an 21 als die Bank – ohne darüber zu kommen.</li>
+   <li>Zahlenkarten zählen ihren Wert, Bube, Dame und König zehn, das Ass elf oder eins.</li>
+   <li>„Karte“ zieht eine weitere Karte, „Stopp“ beendet Euren Zug. Über 21 ist verloren.</li>
+   <li>Die Bank zieht, bis sie mindestens 17 hat. Gleichstand gewinnt die Bank.</li>
+   <li><b>Feuer:</b> zwei Asse auf die Hand gewinnen sofort und zahlen doppelt (2:1). Hat die Bank Feuer, verliert Ihr.</li>
+   <li>Normaler Sieg zahlt 1:1. Einsatz 5, 10 oder 25 Dukaten, Start mit 100.</li>
+   <li>Wer aufsteht, kommt mit seinen Dukaten in die Bestenliste.</li>
+  </ul>
+  <div style="text-align:center"><button id="closeRules">Zurück</button></div>
+ </div></div>
+ <div class="screen" id="board"><div class="sheet">
+  <h2>Bestenliste</h2>
+  <p class="muted">Wer verließ den Tisch mit den meisten Dukaten?</p>
+  <ol class="board" id="boardList"><li>Lade …</li></ol>
+  <p class="muted" id="boardNote"></p>
+  <button id="closeBoard">Zurück</button>
+ </div></div>
+</div></div>
+
+<script>
+{
+/* ---------- Einstellungen ---------- */
+const START = 100, BETS = [5,10,25];
+// Sitzplätze: Vod in der Mitte. Bis zu zwei weitere Figuren lassen sich hier eintragen
+// (pos 'links' / 'rechts'; ki: true = spielt selbst, mut = zieht bis zu dieser Zahl).
+const SEATS = [
+ {id:'ilana',   name:'Ilana',   pos:'links',  ki:true, mut:16},
+ {id:'vod',     name:'Vod',     pos:'mitte',  ki:false},
+ {id:'alrigio', name:'Alrigio', pos:'rechts', ki:true, mut:18},
+];
+const FB = 'https://firestore.googleapis.com/v1/projects/vod-in-aranien/databases/(default)/documents/spiele/schwarzer-jakob';
+
+/* ---------- Sprüche ---------- */
+const L = {
+ intro:["Hochlord Vod … welch Ehre. Setzt Euch, die Karten sind schon warm.","Nun … wie viel ist Euch Euer Glück heute wert?"],
+ bet5:["Fünf Dukaten? Steht es so schlimm um Boronsberg?","Vorsichtig wie eine Kirchenmaus. Wie niedlich."],
+ bet10:["Zehn. Weder mutig noch feige – wie Eure Frisur.","Ein vernünftiger Einsatz. Wie langweilig."],
+ bet25:["Fünfundzwanzig? Ihr wollt mich beeindrucken.","Oh, ein großer Einsatz. Mein Herz klopft. Ein wenig."],
+ bust:["Zweiundzwanzig und mehr? Ein wenig gierig, mein Herr.","Zu viel des Guten. Das kenne ich von Euch.","Ach, Vod. Ihr wisst nie, wann es genug ist.","Überkauft. Ich verwahre die Dukaten gern für Euch."],
+ lose:["Knapp daneben ist auch vorbei, Hochlord.","Das Haus gewinnt. Wie meistens.","Nicht traurig sein – Ihr verliert wenigstens mit Stil.","Euer Spiegel sagt Euch sicher, dass Ihr gewonnen habt."],
+ tie:["Gleichstand … und Gleichstand gehört mir. Ich sagte es doch.","Wie schön, wir denken gleich. Nur gewinne ich dabei."],
+ win:["Oh, gewonnen! Habt Ihr dafür lange geübt?","Bravo. Selbst ein blindes Huhn findet mal ein Korn.","Ihr seid gut. Fast so gut, wie Ihr glaubt.","Das Glück steht Euch. Fast so gut wie Euer Hut."],
+ win21:["Einundzwanzig. Ich bin beinahe beeindruckt.","Einundzwanzig! Darf ich Eure Hand küssen? Nein? Gut."],
+ bankBust:["Hm. Die Karten mögen Euch heute. Ich noch nicht.","Überkauft – das passiert selbst den Besten. Also mir.","Ich war zu gierig. Erzählt das bloß niemandem."],
+ feuer:["Feuer! Zwei Asse … Ihr habt doch nicht geschummelt?","Feuer in Euren Händen. Verbrennt Euch nicht, Hochlord."],
+ bankFeuer:["Feuer – bei mir. Wie überaus bedauerlich für Euch.","Zwei Asse. Ich liebe dieses Spiel."],
+ hot:["Drei Siege in Folge? Soll ich Euch einen Thron hinstellen?","Ihr macht mir Angst, Vod. Fast."],
+ cold:["Soll ich Euch ein Taschentuch reichen, Hochlord?","Drei Niederlagen. Boronsberg wäre stolz – auf mich."],
+ broke:"Pleite? Der Hochlord von Boronsberg? Ich erzähle es niemandem. Fast niemandem.",
+ leaveRich:"Ihr geht mit vollen Taschen. Kommt bald wieder – ich will sie zurück.",
+ leavePoor:"Schon fort? Schade. Eure Dukaten wären so gern geblieben.",
+ ilWin:["Keine Chance, Jungs.","Hexenglück? Nein, Können. Und Schönheit.","Ach, wie ich mich selbst bewundere.","Schaut genau hin, Jungs – so gewinnt man.","Hübsch UND reich. Mal wieder."],
+ ilLose:["Die Karten sind heute verflucht. Nicht von mir … diesmal.","Das war Absicht. Ich wollte Euch Mut machen."],
+ ilTease:["Vod, Schätzchen, soll ich Dir das Zählen beibringen?","Ach Vod. Wenigstens siehst Du beim Verlieren gut aus. Fast so gut wie ich."],
+ alWin:["Wie immer. Alrigio gewinnt sowieso.","Habt Ihr etwas anderes erwartet?","Glück? Das nennt man Talent, mein Freund.","Schreibt es auf: wieder Alrigio."],
+ alLose:["Ich lasse Euch nur ein wenig Hoffnung.","Ein Ausrutscher. Kommt nicht wieder vor."],
+ alTease:["Vod, alter Freund – soll ich Dir ein paar Dukaten leihen?","Hochlord von Boronsberg, Tiefstand am Spieltisch."],
+ turn:["Karte oder Stopp, mein Herr?","Nun? Ich habe nicht ewig Zeit. Doch, eigentlich schon."]
+};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Karten ---------- */
+const SUITS = [{s:'♠',c:'#1b1714'},{s:'♥',c:'#8e1420'},{s:'♦',c:'#8e1420'},{s:'♣',c:'#1b1714'}];
+const RANKS = ['2','3','4','5','6','7','8','9','10','B','D','K','A'];
+const val = r => r==='A'?11:(['B','D','K'].includes(r)?10:+r);
+const PIPS = {2:[[1,0],[1,4]],3:[[1,0],[1,2],[1,4]],4:[[0,0],[2,0],[0,4],[2,4]],5:[[0,0],[2,0],[1,2],[0,4],[2,4]],
+ 6:[[0,0],[2,0],[0,2],[2,2],[0,4],[2,4]],7:[[0,0],[2,0],[1,1],[0,2],[2,2],[0,4],[2,4]],8:[[0,0],[2,0],[1,1],[0,2],[2,2],[1,3],[0,4],[2,4]],
+ 9:[[0,0],[2,0],[0,1.33],[2,1.33],[1,2],[0,2.67],[2,2.67],[0,4],[2,4]],10:[[0,0],[2,0],[1,.67],[0,1.33],[2,1.33],[0,2.67],[2,2.67],[1,3.33],[0,4],[2,4]]};
+const COURT = {
+ K:`<path d="M-14 8h28l3-18-8 7-6-11-3 0-6 11-8-7z"/><rect x="-14" y="9" width="28" height="4" rx="1"/><circle cx="-17" cy="-11" r="2"/><circle cx="17" cy="-11" r="2"/><circle cx="0" cy="-16" r="2.2"/><circle cx="0" cy="2" r="2" fill="#c9a25a"/>`,
+ D:`<path d="M-11 8h22l2-12-6 5-4-9-3 0-4 9-6-5z"/><rect x="-11" y="9" width="22" height="3.5" rx="1"/><circle cx="-13" cy="-5" r="1.8" fill="#c9a25a" stroke="currentColor"/><circle cx="13" cy="-5" r="1.8" fill="#c9a25a"/><circle cx="0" cy="-11" r="2" fill="#c9a25a"/><path d="M-16 14q16 8 32 0" fill="none" stroke="#c9a25a" stroke-width="1.4"/>`,
+ B:`<path d="M-13 8q0-14 13-14t13 14z"/><rect x="-15" y="7" width="30" height="4" rx="2"/><path d="M6-5q12-14 16-6-8-2-13 9z" fill="#c9a25a" stroke="currentColor" stroke-width=".6"/>`
+};
+const corner = (r,su) => `<text x="7" y="17" font-family="UnifrakturMaguntia,serif" font-size="14" fill="${su.c}">${r}</text><text x="7.5" y="29" font-size="11" fill="${su.c}">${su.s}</text>
+ <g transform="rotate(180 35 50)"><text x="7" y="17" font-family="UnifrakturMaguntia,serif" font-size="14" fill="${su.c}">${r}</text><text x="7.5" y="29" font-size="11" fill="${su.c}">${su.s}</text></g>`;
+function faceSVG(c){
+ const su = SUITS[c.s];
+ let mid;
+ if (c.r==='A') mid = `<circle cx="35" cy="50" r="20" fill="none" stroke="#b08a3e" stroke-width="1" stroke-dasharray="2 3"/><text x="35" y="62" text-anchor="middle" font-size="36" fill="${su.c}">${su.s}</text>`;
+ else if (COURT[c.r]) mid = `<rect x="13" y="16" width="44" height="68" rx="3" fill="none" stroke="${su.c}" stroke-width="1.2"/>
+   <rect x="15.5" y="18.5" width="39" height="63" rx="2" fill="none" stroke="#b08a3e" stroke-width=".6"/>
+   <g transform="translate(35 38)" fill="${su.c}">${COURT[c.r]}</g>
+   <text x="35" y="73" text-anchor="middle" font-family="UnifrakturMaguntia,serif" font-size="22" fill="${su.c}">${c.r}</text>
+   <text x="20" y="80" text-anchor="middle" font-size="8" fill="${su.c}">${su.s}</text><text x="50" y="80" text-anchor="middle" font-size="8" fill="${su.c}">${su.s}</text>`;
+ else mid = PIPS[+c.r].map(([x,y])=>`<text x="${21+x*14}" y="${30+y*12.2}" text-anchor="middle" font-size="13" fill="${su.c}" ${y>2?`transform="rotate(180 ${21+x*14} ${26+y*12.2})"`:''}>${su.s}</text>`).join('');
+ return `<svg viewBox="0 0 70 100"><defs><radialGradient id="pg${c.id}" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#f4e8cc"/><stop offset="1" stop-color="#d9c49a"/></radialGradient></defs>
+  <rect x=".5" y=".5" width="69" height="99" rx="6" fill="url(#pg${c.id})" stroke="#5a4020"/><rect x="3.5" y="3.5" width="63" height="93" rx="4" fill="none" stroke="#a5884e" stroke-width=".7"/>${corner(c.r,su)}${mid}</svg>`;
+}
+const BACK = `<svg viewBox="0 0 70 100"><rect x=".5" y=".5" width="69" height="99" rx="6" fill="#5a121e" stroke="#c9a25a"/><rect x="5" y="5" width="60" height="90" rx="4" fill="none" stroke="#c9a25a" stroke-width="1"/>
+ <path d="M5 15q10 0 10-10M65 15q-10 0-10-10M5 85q10 0 10 10M65 85q-10 0-10 10" stroke="#c9a25a" fill="none"/>
+ <g transform="translate(35 50)" fill="none" stroke="#d8b46a" stroke-width="2"><circle r="17"/><circle r="4" fill="#d8b46a"/><path d="M0-17V17M-17 0H17M-12-12L12 12M12-12L-12 12"/></g></svg>`;
+
+/* ---------- Zustand ---------- */
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cardsEl = $('cards');
+let deck = [], uid = 0, purse = START, phase = 'intro', streak = 0, busy = false;
+let bank = {hand:[]};
+const ALL = SEATS.map(s => ({...s, hand:[], bet:0, purse:START, done:false, res:null}));
+let seats = ALL.slice(), vod = ALL.find(s => !s.ki);
+const FX = {ilana:.56, se:.58, alrigio:.46};   // Gesichtsposition im Bild (Anteil der Breite)
+let SW = 960, G = {};                          // Bühnenbreite und berechnete Positionen
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function fit(){ SW = Math.round(Math.min(1280, Math.max(960, 540*innerWidth/innerHeight))); stage.style.width=SW+'px';
+ const sc = Math.min(innerWidth/SW, innerHeight/540); stage.style.transform = `translate(-50%,-50%) scale(${sc})`; arrange(); }
+// Positionen im Bild (1536×1024)
+const POS = {ilana:{x:460,y:798}, alrigio:{x:705,y:800}, bank:{x:1150,y:802}, deck:{x:1335,y:790}, vod:{x:930},
+ bSe:{x:1150,y:440}, bIl:{x:20,y:470}, bAl:{x:560,y:390}};
+const SCENES = {ias:'t_all.jpg', as:'t_as.jpg', is:'t_is.jpg', s:'t_s.jpg', ia:'t_ia.jpg', a:'t_a.jpg', i:'t_i.jpg'};
+let hasSel = true;
+function arrange(){
+ const BW = Math.min(SW,1100), k = BW/1536, H = 1024*k, ox = (SW-BW)/2, oy = -(H-540)*.5;
+ const P = (x,y)=>({x:ox+x*k, y:oy+y*k});
+ const key = (seats.some(s=>s.id==='ilana')?'i':'')+(seats.some(s=>s.id==='alrigio')?'a':'')+(hasSel?'s':'');
+ const sc=$('scene'); if(!sc.src.endsWith(SCENES[key])) sc.src=SCENES[key];
+ Object.assign(sc.style,{left:ox+'px',top:oy+'px',width:BW+'px',height:H+'px'});
+ for(const id of ['ilana','alrigio']){ const p=P(POS[id].x,POS[id].y); G[id]={cx:p.x,y:p.y}; const v=$('val-'+id); v.style.left=p.x+'px'; v.style.top=(p.y-74)+'px'; }
+ G.bank=P(POS.bank.x,POS.bank.y); G.deck=P(POS.deck.x,POS.deck.y); G.vod={x:P(POS.vod.x,0).x};
+ $('bval').style.left=G.bank.x+'px'; $('bval').style.top=(G.bank.y-74)+'px';
+ $('vval').style.left=G.vod.x+'px';
+ const b1=P(POS.bSe.x,POS.bSe.y); $('bSe').style.left=(b1.x-205)+'px'; $('bSe').style.top=b1.y+'px';
+ const b2=P(POS.bIl.x,POS.bIl.y); $('bIl').style.left=Math.max(10,b2.x)+'px'; $('bIl').style.top=b2.y+'px';
+ const b3=P(POS.bAl.x,POS.bAl.y); $('bAl').style.left=b3.x+'px'; $('bAl').style.top=b3.y+'px'; $('bAl').style.right='auto';
+ for(const id of ['ilana','alrigio']) if(!seats.some(s=>s.id===id)){ $('val-'+id).classList.remove('on'); $(BUB[id]).classList.remove('on'); }
+ if(cardsEl.children.length) layout();
+}
+addEventListener('resize', fit);
+
+function newDeck(){ deck=[]; for(let s=0;s<4;s++) for(const r of RANKS) deck.push({r,s,id:++uid}); for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];} }
+function total(h){ let t=0,a=0; for(const c of h){ t+=val(c.r); if(c.r==='A') a++; } while(t>21&&a){t-=10;a--;} return t; }
+const feuer = h => h.length===2 && h.every(c => c.r==='A');
+
+const BUB={se:'bSe',ilana:'bIl',alrigio:'bAl'}; const bt={};
+function say(t,who='se',ms=0){ if(who==='se'&&!hasSel) return; const b=$(BUB[who]); b.querySelector('span').textContent=t; b.classList.add('on'); clearTimeout(bt[who]); if(ms) bt[who]=setTimeout(()=>b.classList.remove('on'),ms); }
+function hush(){ for(const k in BUB) if(k!=='se') $(BUB[k]).classList.remove('on'); }
+function banner(t,sub){ $('banner').innerHTML=''; $('banner').append(t); if(sub){const s=document.createElement('small');s.textContent=sub;$('banner').append(s);} $('banner').classList.add('on'); }
+function updHud(){ $('purse').textContent=vod.purse; $('betlbl').textContent = vod.bet?`Einsatz: ${vod.bet}`:'';
+ document.querySelectorAll('.chip').forEach(b=>b.disabled = phase!=='bet' || +b.dataset.b>vod.purse); }
+
+/* ---------- Kartenlage ---------- */
+
+function place(el,x,y,a,w,h){ el.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${a}deg)`; }
+function layout(){
+ // Bank: Reihe vor Selinde
+ const bh = bank.hand, n=bh.length;
+ bh.forEach((c,i)=>{ place(c.el, G.bank.x+(i-(n-1)/2)*40, G.bank.y, -6+(i-(n-1)/2)*3, 56, 80); c.el.style.zIndex=10+i; });
+ for(const s of seats){
+  const m=s.hand.length;
+  s.hand.forEach((c,i)=>{
+   if(s.pos==='mitte'){ const sp=Math.min(13,50/Math.max(1,m-1)), a=(i-(m-1)/2)*sp, R=210, r=a*Math.PI/180;
+    place(c.el, G.vod.x+R*Math.sin(r), 702-R*Math.cos(r), a, 84,120); }
+   else { const bx = G[s.id].cx, a=(i-(m-1)/2)*8;
+    place(c.el, bx+(i-(m-1)/2)*20, G[s.id].y+Math.abs(i-(m-1)/2)*3, a, 56,80); }
+   c.el.style.zIndex=20+i;
+  });
+ }
+}
+async function deal(target, hidden){
+ if(deck.length<12) newDeck();
+ const c=deck.pop(); c.hidden=!!hidden;
+ const el=document.createElement('div'); el.className='card'+(target===bank||target.pos!=='mitte'?' sm':'');
+ el.innerHTML = hidden?BACK:faceSVG(c);
+ const w = el.classList.contains('sm')?56:84, h = w===56?80:120;
+ place(el,G.deck.x,G.deck.y,-4,w,h); cardsEl.append(el); c.el=el;
+ target.hand.push(c); el.getBoundingClientRect();
+ layout(); await wait(330); showVals(); return c;
+}
+function reveal(c){ c.hidden=false; c.el.classList.add('flip'); setTimeout(()=>c.el.innerHTML=faceSVG(c),180); }
+function showVals(){
+ const vt = total(vod.hand); $('vval').textContent = vod.hand.length?`Vod: ${vt}`:''; $('vval').classList.toggle('on', vod.hand.length>0);
+ const vis = bank.hand.filter(c=>!c.hidden); $('bval').textContent = bank.hand.length?`${hasSel?'Selinde':'Bank'}: ${total(vis)}${bank.hand.some(c=>c.hidden)?' + ?':''}`:'';
+ $('bval').classList.toggle('on', bank.hand.length>0);
+ for(const s of seats) if(s.ki){ const e=$('val-'+s.id); e.textContent = s.hand.length?`${s.name}: ${total(s.hand)}`:''; e.classList.toggle('on', s.hand.length>0); }
+}
+
+/* ---------- Ablauf ---------- */
+function setButtons(){ const my = phase==='player';
+ $('hit').disabled=!my; $('stand').disabled=!my; const play = ['player','deal'].includes(phase); $('hit').style.display=$('stand').style.display = play?'':'none';
+ $('betbox').style.display = phase==='bet'?'':'none';
+ $('next').style.display = phase==='result'?'':'none';
+ $('leave').disabled = !(phase==='bet'||phase==='result'); updHud(); }
+
+function chosen(){ return [...document.querySelectorAll('.pick')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.id); }
+async function intro(){
+ const ch = chosen(); try{ localStorage.setItem('sjGegner', ch.join(',')); }catch(e){}
+ hasSel = ch.includes('selinde'); seats = ALL.filter(s => !s.ki || ch.includes(s.id)); for(const s of ALL) if(s.ki) s.purse=START;
+ cardsEl.innerHTML=''; bank.hand=[]; for(const s of ALL) s.hand=[]; showVals(); fit();
+ $('intro').classList.remove('on'); 
+ phase='intro'; setButtons();
+ if(hasSel) for(const l of L.intro){ say(l); await wait(Math.max(1800, l.length*50)); }
+ else { const ai=seats.find(s=>s.ki); say(ai.id==='ilana'?'Na, Vod? Setz Dich. Ich nehme Dir gern ein paar Dukaten ab.':'Vod, alter Freund! Setz Dich – heute gewinne ich sowieso.', ai.id, 3500); await wait(1500); }
+ phase='bet'; setButtons();
+}
+async function startRound(b){
+ if(busy) return; busy=true; $('banner').classList.remove('on');
+ cardsEl.innerHTML=''; bank.hand=[];
+ hush(); for(const s of seats){ s.hand=[]; s.done=false; s.res=null; if(s.ki && s.purse<25) s.purse=START;
+  s.bet = s.ki ? Math.min(s.purse, pick(BETS)) : b; s.purse -= s.bet; }
+ phase='deal'; setButtons(); showVals();
+ say(pick(L['bet'+b]));
+ for(let k=0;k<2;k++){ for(const s of seats) if(s.bet) await deal(s); await deal(bank, k===1); }
+ // Feuer prüfen
+ for(const s of seats) if(s.bet && feuer(s.hand)){ s.res='feuer'; s.done=true; }
+ if(feuer(bank.hand)){ reveal(bank.hand[1]); await wait(400); showVals();
+  for(const s of seats) if(!s.res) { s.res='lose'; s.done=true; } return finish('bankFeuer'); }
+ // Spielerzüge der Reihe nach
+ for(const s of seats){ if(s.done||!s.bet) continue;
+  if(s.ki){ while(total(s.hand) < (s.mut||17)) await deal(s); if(total(s.hand)>21) s.res='bust'; s.done=true; await wait(300); }
+  else { phase='player'; setButtons(); busy=false; if(Math.random()<.4) say(pick(L.turn)); await new Promise(r=>s.resolve=r); busy=true; phase='deal'; setButtons(); }
+ }
+ // Bank
+ reveal(bank.hand[1]); await wait(450); showVals();
+ const open = seats.some(s=>s.bet && !s.res);
+ if(open) while(total(bank.hand)<17){ await wait(350); await deal(bank); }
+ const bt = total(bank.hand);
+ for(const s of seats){ if(!s.bet||s.res) continue; const t=total(s.hand);
+  s.res = bt>21 ? 'bankBust' : t>bt ? 'win' : t===bt ? 'tie' : 'lose'; }
+ finish();
+}
+async function hit(){ if(phase!=='player'||busy) return; busy=true; await deal(vod);
+ const t=total(vod.hand); busy=false;
+ if(t>21){ vod.res='bust'; vod.done=true; vod.resolve(); } else if(t===21) stand(); }
+function stand(){ if(phase!=='player') return; vod.done=true; vod.resolve(); }
+
+function finish(special){
+ for(const s of seats){ if(!s.bet) continue;
+  const pay = s.res==='feuer'?s.bet*3 : (s.res==='win'||s.res==='bankBust')?s.bet*2 : 0; s.purse += pay; s.gain = pay - s.bet; }
+ const r=vod.res, won = ['win','bankBust','feuer'].includes(r);
+ streak = won ? Math.max(1,streak+1) : Math.min(-1,streak-1);
+ let line;
+ if(special==='bankFeuer') line=pick(L.bankFeuer);
+ else if(r==='feuer') line=pick(L.feuer);
+ else if(r==='bust') line=pick(L.bust);
+ else if(r==='bankBust') line=pick(L.bankBust);
+ else if(r==='win') line = total(vod.hand)===21?pick(L.win21):pick(L.win);
+ else if(r==='tie') line=pick(L.tie);
+ else line=pick(L.lose);
+ if(streak===3) line=pick(L.hot); if(streak===-3) line=pick(L.cold);
+ say(line);
+ for(const s of seats) if(s.ki&&s.bet){ const w=['win','bankBust','feuer'].includes(s.res); $('val-'+s.id).textContent=`${s.name}: ${total(s.hand)} · ${w?'gewinnt':s.res==='tie'?'Gleichstand':'verliert'}`; }
+ const vodLost = !won;
+ const quip = seats.filter(s=>s.ki&&s.bet).map(s=>{ const w=['win','bankBust','feuer'].includes(s.res), k=s.id==='ilana'?'il':'al';
+   return {s, t: w ? (vodLost&&Math.random()<.4 ? L[k+'Tease'] : L[k+'Win']) : (Math.random()<.5?L[k+'Lose']:null), w}; }).filter(q=>q.t);
+ quip.sort((a,b)=>b.w-a.w).slice(0, Math.random()<.5?1:2).forEach((q,i)=>setTimeout(()=>say(pick(q.t),q.s.id,4200),1300+i*1500));
+ const titles={feuer:'Feuer!',win:'Gewonnen',bankBust:'Bank überkauft',bust:'Überkauft',tie:'Gleichstand',lose:'Verloren'};
+ banner(titles[r]||'Verloren', vod.gain>0?`+${vod.gain} Dukaten`:`−${vod.bet} Dukaten`);
+ busy=false;
+ if(vod.purse < BETS[0]){ phase='over'; setButtons(); setTimeout(()=>{ say(L.broke); endScreen(true); }, 1800); return; }
+ phase='result'; setButtons();
+}
+function nextRound(){ hush(); $('banner').classList.remove('on'); cardsEl.innerHTML=''; bank.hand=[]; for(const s of seats) s.hand=[]; vod.bet=0; showVals(); phase='bet'; setButtons(); say('Noch eine Runde? Ich wusste, Ihr könnt nicht widerstehen.'); }
+
+/* ---------- Ende & Bestenliste ---------- */
+let saved=false;
+function endScreen(broke){
+ phase='over'; setButtons(); saved=false;
+ $('endTitle').textContent = broke?'Pleite':'Ihr steht auf';
+ $('endText').textContent = broke ? L.broke : `Ihr verlasst den Tisch mit ${vod.purse} Dukaten. „${vod.purse>START?L.leaveRich:L.leavePoor}“`;
+ $('saveBox').style.display = (!broke && vod.purse>0)?'':'none'; $('saveMsg').textContent='';
+ try{ $('name').value = localStorage.getItem('sjName')||''; }catch(e){}
+ $('end').classList.add('on');
+}
+async function save(){
+ if(saved) return; const n=$('name').value.trim().slice(0,16); if(!n){ $('saveMsg').textContent='Bitte einen Namen eingeben.'; return; }
+ try{ localStorage.setItem('sjName',n); }catch(e){}
+ $('save').disabled=true; $('saveMsg').textContent='Trage ein …';
+ const body={fields:{n:{stringValue:n},s:{integerValue:String(vod.purse)},t:{integerValue:String(Date.now())}}};
+ try{ const r=await fetch(FB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok) throw 0; saved=true; $('saveMsg').textContent='Eingetragen. Selinde merkt sich Euren Namen.'; }
+ catch(e){ $('saveMsg').textContent='Die Bestenliste ist hier nicht erreichbar (funktioniert in der GitHub-Version).'; }
+ $('save').disabled=false;
+}
+async function showBoard(){
+ const ol=$('boardList'); ol.innerHTML='<li>Lade …</li>'; $('boardNote').textContent=''; $('board').classList.add('on');
+ try{ const r=await fetch(FB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:10}})});
+  if(!r.ok) throw 0; const d=(await r.json()).filter(x=>x.document);
+  ol.innerHTML=''; if(!d.length) ol.innerHTML='<li>Noch niemand eingetragen.</li>';
+  for(const x of d){ const li=document.createElement('li'), sp=document.createElement('span');
+   li.textContent=x.document.fields.n.stringValue; sp.textContent=x.document.fields.s.integerValue; li.append(sp); ol.append(li); } }
+ catch(e){ ol.innerHTML=''; $('boardNote').textContent='Die Bestenliste ist hier nicht erreichbar (funktioniert in der GitHub-Version).'; }
+}
+function restart(){ $('end').classList.remove('on'); vod.purse=START; vod.bet=0; streak=0; newDeck(); phase='intro'; setButtons(); $('banner').classList.remove('on'); $('bSe').classList.remove('on'); $('intro').classList.add('on'); }
+
+/* ---------- Bedienung ---------- */
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ if(phase==='bet') startRound(+b.dataset.b); }));
+$('hit').addEventListener('click',hit); $('stand').addEventListener('click',stand);
+$('next').addEventListener('click',nextRound);
+$('leave').addEventListener('click',()=>{ if(phase==='bet'||phase==='result'){ say(vod.purse>START?L.leaveRich:L.leavePoor); endScreen(false); } });
+$('sit').addEventListener('click',intro);
+const checkPicks=()=>{ $('sit').disabled = chosen().length===0; };
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>{ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true'?'false':'true'); checkPicks(); }));
+try{ const g=localStorage.getItem('sjGegner'); if(g!==null) document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed', g.split(',').includes(b.dataset.id)?'true':'false')); }catch(e){}
+checkPicks();
+
+/* ---------- Atmosphäre: Kaminknistern, Münzen, Krüge – im Browser erzeugt ---------- */
+let AC=null, musicOn=false, mGain=null, verb=null, timers=[], noiseBuf=null;
+function mkReverb(){ const len=AC.sampleRate*2.2, b=AC.createBuffer(2,len,AC.sampleRate);
+ for(let c=0;c<2;c++){ const d=b.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3); }
+ const r=AC.createConvolver(); r.buffer=b; return r; }
+function noiseSrc(){ const n=AC.createBufferSource(); n.buffer=noiseBuf; n.loop=true; n.loopStart=Math.random(); return n; }
+function out(node,pan,wet){ const p=AC.createStereoPanner(); p.pan.value=pan; node.connect(p); p.connect(mGain); if(wet){ const w=AC.createGain(); w.gain.value=wet; p.connect(w).connect(verb); } }
+function rumble(){ // leises Glutrauschen
+ const n=noiseSrc(), lp=AC.createBiquadFilter(), g=AC.createGain(); lp.type='lowpass'; lp.frequency.value=320; g.gain.value=.10;
+ const lfo=AC.createOscillator(), la=AC.createGain(); lfo.frequency.value=.13; la.gain.value=.04; lfo.connect(la).connect(g.gain); lfo.start();
+ n.connect(lp).connect(g); out(g,-.25,.1); n.start(); }
+function crack(t,vel){ const n=noiseSrc(), hp=AC.createBiquadFilter(), g=AC.createGain(), d=.006+Math.random()*.03;
+ hp.type='bandpass'; hp.frequency.value=1200+Math.random()*4500; hp.Q.value=.8+Math.random()*2;
+ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vel,t+.001); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ n.connect(hp).connect(g); out(g,-.35+Math.random()*.3,.15); n.start(t, Math.random()); n.stop(t+d+.02); }
+function fire(){ if(!musicOn) return; const t=AC.currentTime+.02;
+ const burst = Math.random()<.25 ? 3+Math.floor(Math.random()*6) : 1;
+ for(let i=0;i<burst;i++) crack(t+i*(.01+Math.random()*.05), (Math.random()<.08?.5:.12+Math.random()*.18));
+ timers.push(setTimeout(fire, 60+Math.random()*(Math.random()<.3?900:260))); }
+function clink(t,pan){ const base=2600+Math.random()*900, g=AC.createGain();
+ g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.07,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.45);
+ for(const r of [1,1.47,2.09,2.76]){ const o=AC.createOscillator(); o.type='sine'; o.frequency.value=base*r; const a=AC.createGain(); a.gain.value=1/r; o.connect(a).connect(g); o.start(t); o.stop(t+.5); }
+ out(g,pan,.5); }
+function coins(){ if(!musicOn) return; const t=AC.currentTime+.05, pan=Math.random()*1.6-.8, k=2+Math.floor(Math.random()*4);
+ for(let i=0;i<k;i++) clink(t+i*(.05+Math.random()*.11),pan);
+ timers.push(setTimeout(coins, 9000+Math.random()*22000)); }
+function mug(){ if(!musicOn) return; const t=AC.currentTime+.05, pan=Math.random()*1.6-.8;
+ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(70,t+.15);
+ g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.22,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+.22); o.connect(g); o.start(t); o.stop(t+.25);
+ const n=noiseSrc(), lp=AC.createBiquadFilter(), ng=AC.createGain(); lp.type='lowpass'; lp.frequency.value=900; ng.gain.setValueAtTime(.12,t); ng.gain.exponentialRampToValueAtTime(.0001,t+.06);
+ n.connect(lp).connect(ng); out(ng,pan,.4); out(g,pan,.4); n.start(t); n.stop(t+.1);
+ timers.push(setTimeout(mug, 14000+Math.random()*30000)); }
+function setMusic(on){ musicOn=on; $('music').setAttribute('aria-pressed',on); $('music').textContent= on?'♪ Geräusche an':'♪ Geräusche aus'; try{localStorage.setItem('sjMusik',on?'1':'0');}catch(e){}
+ timers.forEach(clearTimeout); timers=[];
+ if(on){ try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); mGain=AC.createGain(); mGain.gain.value=.8; mGain.connect(AC.destination);
+     verb=mkReverb(); const vg=AC.createGain(); vg.gain.value=.5; verb.connect(vg).connect(AC.destination);
+     noiseBuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; rumble(); }
+   AC.resume(); fire(); timers.push(setTimeout(coins,3000)); timers.push(setTimeout(mug,7000)); }catch(e){} }
+ else if(AC) AC.suspend(); }
+$('music').addEventListener('click',()=>setMusic(!musicOn));
+let wantMusic=true; try{ wantMusic = localStorage.getItem('sjMusik')!=='0'; }catch(e){}
+$('music').textContent = wantMusic?'♪ Geräusche an':'♪ Geräusche aus';
+$('sit').addEventListener('click',()=>{ if(wantMusic && !musicOn) setMusic(true); });
+
+$('showBoard').addEventListener('click',showBoard); $('introBoard').addEventListener('click',showBoard);
+$('rulesBtn').addEventListener('click',()=>$('rules').classList.add('on'));
+$('closeRules').addEventListener('click',()=>$('rules').classList.remove('on'));
+$('closeBoard').addEventListener('click',()=>$('board').classList.remove('on'));
+$('save').addEventListener('click',save); $('again').addEventListener('click',restart);
+addEventListener('keydown',e=>{ if(e.key==='k') hit(); if(e.key==='s') stand(); });
+newDeck(); setButtons(); fit();
+}
+</script>
+</body>
+</html>
