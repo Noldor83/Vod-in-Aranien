@@ -120,6 +120,7 @@ ol.board li span{float:right;font-weight:700}
   </div>
   <p id="saveMsg" class="muted"></p>
   <button id="again">Neues Spiel</button>
+  <button id="quit" class="alt">Beenden</button>
  </div></div>
  <div class="screen" id="rules"><div class="sheet" style="text-align:left">
   <h2 style="text-align:center">Regelwerk</h2>
@@ -133,6 +134,12 @@ ol.board li span{float:right;font-weight:700}
    <li>Wer aufsteht, kommt mit seinen Dukaten in die Bestenliste.</li>
   </ul>
   <div style="text-align:center"><button id="closeRules">Zurück</button></div>
+ </div></div>
+ <div class="screen" id="bye"><div class="sheet">
+  <h2>Auf bald, Hochlord</h2>
+  <p>Die Kerzen brennen herunter, die Karten werden eingesammelt.</p>
+  <p class="muted">Ihr könnt dieses Fenster jetzt schließen.</p>
+  <button id="byeAgain" class="alt">Doch noch eine Runde</button>
  </div></div>
  <div class="screen" id="board"><div class="sheet">
   <h2>Bestenliste</h2>
@@ -468,6 +475,11 @@ $('rulesBtn').addEventListener('click',()=>$('rules').classList.add('on'));
 $('closeRules').addEventListener('click',()=>$('rules').classList.remove('on'));
 $('closeBoard').addEventListener('click',()=>$('board').classList.remove('on'));
 $('save').addEventListener('click',save); $('again').addEventListener('click',restart);
+$('quit').addEventListener('click',()=>{ try{ if(typeof setMusic==='function' && musicOn) setMusic(false); }catch(e){}
+ try{ const f=document.exitFullscreen||document.webkitExitFullscreen; if(f&&(document.fullscreenElement||document.webkitFullscreenElement)) f.call(document); }catch(e){}
+ $('end').classList.remove('on'); $('bye').classList.add('on');
+ setTimeout(()=>{ try{ window.close(); }catch(e){} }, 300); });
+$('byeAgain').addEventListener('click',()=>{ $('bye').classList.remove('on'); restart(); });
 addEventListener('keydown',e=>{ if(e.key==='k') hit(); if(e.key==='s') stand(); });
 newDeck(); setButtons(); fit();
 }
