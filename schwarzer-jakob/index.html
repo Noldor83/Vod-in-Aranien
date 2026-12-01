@@ -455,8 +455,8 @@ function crack(t,vel){ const n=noiseSrc(), hp=AC.createBiquadFilter(), g=AC.crea
  n.connect(hp).connect(g); out(g,-.35+Math.random()*.3,.15); n.start(t, Math.random()); n.stop(t+d+.02); }
 function fire(){ if(!musicOn) return; const t=AC.currentTime+.02;
  const burst = Math.random()<.25 ? 3+Math.floor(Math.random()*6) : 1;
- for(let i=0;i<burst;i++) crack(t+i*(.01+Math.random()*.05), (Math.random()<.1?1:.35+Math.random()*.4));
- timers.push(setTimeout(fire, 60+Math.random()*(Math.random()<.3?900:260))); }
+ for(let i=0;i<burst;i++) crack(t+i*(.01+Math.random()*.05), (Math.random()<.1?.5:.15+Math.random()*.2));
+ timers.push(setTimeout(fire, 200+Math.random()*(Math.random()<.4?2500:700))); }
 function clink(t,pan){ const base=2600+Math.random()*900, g=AC.createGain();
  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.22,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.45);
  for(const r of [1,1.47,2.09,2.76]){ const o=AC.createOscillator(); o.type='sine'; o.frequency.value=base*r; const a=AC.createGain(); a.gain.value=1/r; o.connect(a).connect(g); o.start(t); o.stop(t+.5); }
@@ -470,15 +470,15 @@ function mug(){ if(!musicOn) return; const t=AC.currentTime+.05, pan=Math.random
  const n=noiseSrc(), lp=AC.createBiquadFilter(), ng=AC.createGain(); lp.type='lowpass'; lp.frequency.value=900; ng.gain.setValueAtTime(.35,t); ng.gain.exponentialRampToValueAtTime(.0001,t+.06);
  n.connect(lp).connect(ng); out(ng,pan,.4); out(g,pan,.4); n.start(t); n.stop(t+.1);
  timers.push(setTimeout(mug, 14000+Math.random()*30000)); }
-function setMusic(on){ musicOn=on; $('music').setAttribute('aria-pressed',on); $('music').textContent= on?'♪ Geräusche an':'♪ Geräusche aus'; try{localStorage.setItem('sjMusik',on?'1':'0');}catch(e){}
+function setMusic(on){ musicOn=on; $('music').setAttribute('aria-pressed',on); $('music').textContent= on?'♪ Geräusche an':'♪ Geräusche aus'; try{localStorage.setItem('sjTon2',on?'1':'0');}catch(e){}
  timers.forEach(clearTimeout); timers=[];
  if(on){ try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); mGain=AC.createGain(); mGain.gain.value=1.6; const comp=AC.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; mGain.connect(comp).connect(AC.destination);
      verb=mkReverb(); const vg=AC.createGain(); vg.gain.value=.5; verb.connect(vg).connect(AC.destination);
-     noiseBuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; rumble(); }
+     noiseBuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
    AC.resume(); fire(); timers.push(setTimeout(coins,3000)); timers.push(setTimeout(mug,7000)); }catch(e){} }
  else if(AC) AC.suspend(); }
 $('music').addEventListener('click',()=>setMusic(!musicOn));
-let wantMusic=true; try{ wantMusic = localStorage.getItem('sjMusik')!=='0'; }catch(e){}
+let wantMusic=true; try{ wantMusic = localStorage.getItem('sjTon2')!=='0'; }catch(e){}
 $('music').textContent = wantMusic?'♪ Geräusche an':'♪ Geräusche aus';
 $('sit').addEventListener('click',()=>{ if(wantMusic && !musicOn) setMusic(true); });
 
@@ -492,7 +492,7 @@ $('quit').addEventListener('click',()=>{ try{ timers.forEach(clearTimeout); time
  $('end').classList.remove('on'); $('bye').classList.add('on');
  setTimeout(()=>{ try{ window.close(); }catch(e){} }, 300); });
 $('byeAgain').addEventListener('click',()=>{ $('bye').classList.remove('on'); restart(); });
-$('sit').addEventListener('click',()=>{ let w=true; try{ w=localStorage.getItem('sjMusik')!=='0'; }catch(e){} if(w && !musicOn) setMusic(true); });
+$('sit').addEventListener('click',()=>{ let w=true; try{ w=localStorage.getItem('sjTon2')!=='0'; }catch(e){} if(w && !musicOn) setMusic(true); });
 addEventListener('keydown',e=>{ if(e.key==='k') hit(); if(e.key==='s') stand(); });
 newDeck(); setButtons(); fit();
 }
