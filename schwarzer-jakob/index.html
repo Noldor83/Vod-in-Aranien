@@ -511,7 +511,7 @@ function setMusic(on){ musicOn=on; $('music').setAttribute('aria-pressed',on); $
  if(on){ try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); mGain=AC.createGain(); mGain.gain.value=1.6; const comp=AC.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; mGain.connect(comp).connect(AC.destination);
      verb=mkReverb(); const vg=AC.createGain(); vg.gain.value=.5; verb.connect(vg).connect(AC.destination);
      noiseBuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
-   AC.resume(); fire(); timers.push(setTimeout(coins,3000)); timers.push(setTimeout(mug,7000)); pianoStart(); }catch(e){} }
+   AC.resume(); timers.push(setTimeout(coins,3000)); pianoStart(); }catch(e){} }
  else { clearTimeout(pTimer); if(AC) AC.suspend(); } }
 $('music').addEventListener('click',()=>setMusic(!musicOn));
 let wantMusic=true; try{ wantMusic = localStorage.getItem('sjTon2')!=='0'; }catch(e){}
