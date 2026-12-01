@@ -167,30 +167,36 @@ const FB = 'https://firestore.googleapis.com/v1/projects/vod-in-aranien/database
 
 /* ---------- Sprüche ---------- */
 const L = {
- intro:["Hochlord Vod … welch Ehre. Setzt Euch, die Karten sind schon warm.","Nun … wie viel ist Euch Euer Glück heute wert?"],
- bet5:["Fünf Dukaten? Steht es so schlimm um Boronsberg?","Vorsichtig wie eine Kirchenmaus. Wie niedlich."],
- bet10:["Zehn. Weder mutig noch feige – wie Eure Frisur.","Ein vernünftiger Einsatz. Wie langweilig."],
- bet25:["Fünfundzwanzig? Ihr wollt mich beeindrucken.","Oh, ein großer Einsatz. Mein Herz klopft. Ein wenig."],
- bust:["Zweiundzwanzig und mehr? Ein wenig gierig, mein Herr.","Zu viel des Guten. Das kenne ich von Euch.","Ach, Vod. Ihr wisst nie, wann es genug ist.","Überkauft. Ich verwahre die Dukaten gern für Euch."],
- lose:["Knapp daneben ist auch vorbei, Hochlord.","Das Haus gewinnt. Wie meistens.","Nicht traurig sein – Ihr verliert wenigstens mit Stil.","Euer Spiegel sagt Euch sicher, dass Ihr gewonnen habt."],
- tie:["Gleichstand … und Gleichstand gehört mir. Ich sagte es doch.","Wie schön, wir denken gleich. Nur gewinne ich dabei."],
- win:["Oh, gewonnen! Habt Ihr dafür lange geübt?","Bravo. Selbst ein blindes Huhn findet mal ein Korn.","Ihr seid gut. Fast so gut, wie Ihr glaubt.","Das Glück steht Euch. Fast so gut wie Euer Hut."],
- win21:["Einundzwanzig. Ich bin beinahe beeindruckt.","Einundzwanzig! Darf ich Eure Hand küssen? Nein? Gut."],
- bankBust:["Hm. Die Karten mögen Euch heute. Ich noch nicht.","Überkauft – das passiert selbst den Besten. Also mir.","Ich war zu gierig. Erzählt das bloß niemandem."],
- feuer:["Feuer! Zwei Asse … Ihr habt doch nicht geschummelt?","Feuer in Euren Händen. Verbrennt Euch nicht, Hochlord."],
- bankFeuer:["Feuer – bei mir. Wie überaus bedauerlich für Euch.","Zwei Asse. Ich liebe dieses Spiel."],
- hot:["Drei Siege in Folge? Soll ich Euch einen Thron hinstellen?","Ihr macht mir Angst, Vod. Fast."],
- cold:["Soll ich Euch ein Taschentuch reichen, Hochlord?","Drei Niederlagen. Boronsberg wäre stolz – auf mich."],
- broke:"Pleite? Der Hochlord von Boronsberg? Ich erzähle es niemandem. Fast niemandem.",
- leaveRich:"Ihr geht mit vollen Taschen. Kommt bald wieder – ich will sie zurück.",
- leavePoor:"Schon fort? Schade. Eure Dukaten wären so gern geblieben.",
- ilWin:["Keine Chance, Jungs.","Hexenglück? Nein, Können. Und Schönheit.","Ach, wie ich mich selbst bewundere.","Schaut genau hin, Jungs – so gewinnt man.","Hübsch UND reich. Mal wieder."],
- ilLose:["Die Karten sind heute verflucht. Nicht von mir … diesmal.","Das war Absicht. Ich wollte Euch Mut machen."],
- ilTease:["Vod, Schätzchen, soll ich Dir das Zählen beibringen?","Ach Vod. Wenigstens siehst Du beim Verlieren gut aus. Fast so gut wie ich."],
- alWin:["Wie immer. Alrigio gewinnt sowieso.","Habt Ihr etwas anderes erwartet?","Glück? Das nennt man Talent, mein Freund.","Schreibt es auf: wieder Alrigio."],
- alLose:["Ich lasse Euch nur ein wenig Hoffnung.","Ein Ausrutscher. Kommt nicht wieder vor."],
- alTease:["Vod, alter Freund – soll ich Dir ein paar Dukaten leihen?","Hochlord von Boronsberg, Tiefstand am Spieltisch."],
- turn:["Karte oder Stopp, mein Herr?","Nun? Ich habe nicht ewig Zeit. Doch, eigentlich schon."]
+ // Selinde: kokett, dankt Phex, hilft dem Glück gern nach, neckt den „Hochlord“
+ intro:["Der Hochlord von Boronsberg an meinem Tisch … Phex meint es gut mit mir heute.","Setzt Euch, Hochlord. Die Karten sind gemischt. Ganz ehrlich. Meistens."],
+ bet5:["Fünf Dukaten? Ist das der Wochensold eines Hochlords?","So bescheiden, Hochlord? Phex mag keine Geizhälse."],
+ bet10:["Zehn Dukaten. Ein Hochlord der Mitte – wie vernünftig.","Zehn. Phex nickt höflich. Mehr nicht."],
+ bet25:["Fünfundzwanzig! So kennt man den Hochlord. Phex reibt sich die Hände – und ich mir auch.","Oh, ein großzügiger Hochlord. Das gefällt mir."],
+ bust:["Überkauft, Hochlord? Selbst Phex kann nicht jedem helfen. Ich übrigens auch nicht.","Ach, Vod. Ein Hochlord kennt keine Grenzen – die Karten schon.","Zu gierig. Das steht Euch, aber es zahlt sich nicht aus."],
+ lose:["Knapp daneben ist auch vorbei, Hochlord.","Nicht traurig sein, Hochlord. Boronsberg hat sicher noch mehr Dukaten.","Ihr verliert wenigstens mit Haltung. Sehr hochlordlich."],
+ selWin:["Phex sei gedankt. Und ein kleines bisschen auch meinen Fingern.","Der Topf gehört mir. Glück? Nennen wir es … Fingerfertigkeit.","Ein Opfer für Phex, Hochlord. Er wird es Euch danken. Irgendwann.","Wie schön. Phex liebt mich – und ich helfe ihm gern ein wenig."],
+ tie:["Geteilt. Wie großzügig von den Karten.","Teilen, Hochlord. Eine Tugend, die Euch sicher schwerfällt."],
+ win:["Oh, der Hochlord gewinnt! Phex muss heute müde sein.","Bravo, Hochlord. Ich habe wohl einen Moment nicht aufgepasst.","Glückwunsch. Genießt es – Phex ist launisch. Und ich auch."],
+ win21:["Einundzwanzig. Ich bin beinahe beeindruckt, Hochlord.","Einundzwanzig! Habt Ihr etwa mit Phex gesprochen? Das ist eigentlich mein Vorrecht."],
+ feuer:["Feuer! Zwei Asse, Hochlord … Wer hat Euch das beigebracht? Ich war es nicht.","Feuer in Euren Händen. Phex hat heute wohl einen Narren an Euch gefressen."],
+ bankFeuer:["Zwei Asse. Phex sei gepriesen – und meine flinken Finger auch.","Feuer bei mir. Was für ein … glücklicher Zufall."],
+ hot:["Drei Siege in Folge? Soll ich Euch einen Thron hinstellen, Hochlord?","Ihr macht mir Angst, Hochlord. Ich sollte Phex eine Kerze mehr spenden."],
+ cold:["Soll ich Euch ein Taschentuch reichen, Hochlord?","Drei Runden ohne Topf. Phex hat Euch heute wohl vergessen. Ich nicht."],
+ broke:"Pleite? Der Hochlord von Boronsberg? Phex nimmt, Phex gibt … meistens nimmt er. Ich erzähle es niemandem. Fast niemandem.",
+ leaveRich:"Ihr geht mit vollen Taschen, Hochlord. Kommt bald wieder – Phex und ich wollen sie zurück.",
+ leavePoor:"Schon fort, Hochlord? Eure Dukaten bleiben gern bei mir. Phex lässt grüßen.",
+ turn:["Karte oder Stopp, Hochlord?","Nun, Hochlord? Phex wartet nicht ewig. Ich schon."],
+ // Die Frauen halten zusammen
+ selForIl:["Ilana, Liebes – wunderbar. Wir Frauen wissen eben, wie man Glück anlockt.","Gut gemacht, Ilana. Die Herren dürfen gern weiter zuschauen."],
+ ilForSel:["Recht so, Selinde. Zeig den Jungs, wer hier die Karten hält.","Ein Hoch auf Selinde! Wir zwei sind einfach unschlagbar."],
+ // Ilana: selbstverliebt, kokettiert mit Schönheit und Hexenkunst
+ ilWin:["Keine Chance, Jungs.","Hexenkunst? Ach was. Ich bin einfach zu schön zum Verlieren.","Ein kleiner Zauber, ein Augenaufschlag – und der Topf ist mein.","Schaut genau hin, Jungs. Schönheit und Können in einer Person.","Die Karten lieben mich. Wer könnte es ihnen verdenken?"],
+ ilLose:["Die Karten sind heute verflucht. Nicht von mir … diesmal.","Ich lasse Euch gewinnen. Sonst weint ihr noch.","Pff. Ich war abgelenkt – von meinem eigenen Spiegelbild im Weinglas."],
+ ilTease:["Vod, Schätzchen, soll ich Dir das Zählen beibringen? Ich kann auch hexen, wenn's hilft.","Ach Vod. Wenigstens siehst Du beim Verlieren gut aus. Fast so gut wie ich."],
+ // Alrigio: Gentleman und Charmeur, auch in der Niederlage; im Sieg neckt er Vod
+ alWin:["Verzeiht, meine Damen – der Topf wollte unbedingt zu mir.","Vod, alter Freund – so spielt man. Schau zu und lerne.","Gewonnen. Ganz unter uns, Vod: Ein Hochlord sollte mehr üben.","Ich nehme den Topf. Und vielleicht später noch einen Tanz, Selinde?"],
+ alLose:["Meine Damen, es ist mir eine Ehre, gegen Euch zu verlieren.","Verloren – aber mit Stil. Das ist ein Alrigio sich schuldig.","Ich gratuliere. Euer Glück steht Euch fast so gut wie Euer Lächeln."],
+ alTease:["Vod, alter Freund – soll ich Dir ein paar Dukaten leihen?","Hochlord von Boronsberg, Tiefstand am Spieltisch. Kopf hoch, mein Freund."]
 };
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
@@ -324,7 +330,7 @@ async function intro(){
  $('intro').classList.remove('on'); 
  phase='intro'; setButtons();
  if(hasSel) for(const l of L.intro){ say(l); await wait(Math.max(1800, l.length*50)); }
- else { const ai=seats.find(s=>s.ki); say(ai.id==='ilana'?'Na, Vod? Setz Dich. Ich nehme Dir gern ein paar Dukaten ab.':'Vod, alter Freund! Setz Dich – heute gewinne ich sowieso.', ai.id, 3500); await wait(1500); }
+ else { const ai=seats.find(s=>s.ki); say(ai.id==='ilana'?'Na, Vod? Setz Dich zu mir. Schönheit und Glück sitzen heute auf derselben Bank.':'Vod, alter Freund! Setz Dich. Ich gewinne heute zwar, aber ich tue es mit Stil.', ai.id, 3500); await wait(1500); }
  phase='bet'; setButtons();
 }
 let pot=0;   // Topf (Wirtshaus-Regel): alle setzen gleich viel, der Beste nimmt alles
@@ -377,13 +383,15 @@ function finish(winners, share, why){
  else if(won && !solo) line=pick(L.tie);
  else if(won) line = total(vod.hand)===21?pick(L.win21):pick(L.win);
  else if(bust) line=pick(L.bust);
- else if(winners.includes(bank)) line=pick(L.lose);
+ else if(winners.includes(bank) && hasSel) line=pick(L.selWin);
+ else if(winners.some(x=>x.id==='ilana') && hasSel && Math.random()<.6) line=pick(L.selForIl);
  else line=pick(L.lose);
  if(streak===3) line=pick(L.hot); if(streak===-3) line=pick(L.cold);
  say(line);
  for(const s of seats) if(s.ki){ const t=total(s.hand); $('val-'+s.id).textContent=`${s.name}: ${t}${t>21?' · überkauft':winners.includes(s)?' · nimmt den Topf':''}`; $('val-'+s.id).classList.add('on'); }
  const quip = seats.filter(s=>s.ki).map(s=>{ const w=winners.includes(s), k=s.id==='ilana'?'il':'al';
    return {s, t: w ? (!won&&Math.random()<.4 ? L[k+'Tease'] : L[k+'Win']) : (Math.random()<.4?L[k+'Lose']:null), w}; }).filter(q=>q.t);
+ const il=seats.find(s=>s.id==='ilana'); if(il && hasSel && winners.includes(bank) && Math.random()<.6) quip.unshift({s:il, t:L.ilForSel, w:true});
  quip.sort((a,b)=>b.w-a.w).slice(0, Math.random()<.5?1:2).forEach((q,i)=>setTimeout(()=>say(pick(q.t),q.s.id,4200),1300+i*1500));
  const names = winners.map(x=> x===vod?'Ihr':(x===bank?(hasSel?'Selinde':'Die Bank'):x.name));
  if(!winners.length) banner('Alle überkauft', `Der Topf (${pot}) bleibt liegen`);
@@ -393,7 +401,7 @@ function finish(winners, share, why){
  if(vod.purse < BETS[0]){ phase='over'; setButtons(); setTimeout(()=>{ say(L.broke); endScreen(true); }, 1800); return; }
  phase='result'; setButtons();
 }
-function nextRound(){ hush(); $('banner').classList.remove('on'); cardsEl.innerHTML=''; bank.hand=[]; for(const s of seats) s.hand=[]; vod.bet=0; showVals(); phase='bet'; setButtons(); say('Noch eine Runde? Ich wusste, Ihr könnt nicht widerstehen.'); }
+function nextRound(){ hush(); $('banner').classList.remove('on'); cardsEl.innerHTML=''; bank.hand=[]; for(const s of seats) s.hand=[]; vod.bet=0; showVals(); phase='bet'; setButtons(); say(pick(['Noch eine Runde, Hochlord? Phex freut sich schon.','Noch eine? Ich wusste, Ihr könnt nicht widerstehen, Hochlord.'])); }
 
 /* ---------- Ende & Bestenliste ---------- */
 let saved=false;
