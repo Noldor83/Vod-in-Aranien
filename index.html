@@ -728,7 +728,7 @@ function update(dt){
   for(let i=game.timers.length-1;i>=0;i--){ const t=game.timers[i]; t.t-=dt; if(t.t<=0){ game.timers.splice(i,1); t.fn(); } }
   let jp=input.jumpPressed; if(input.attackPressed) P.atkBuf=0.22; const ap=(P.atkBuf||0)>0; input.jumpPressed=false; input.attackPressed=false; if(P.atkBuf>0) P.atkBuf-=dt;
   for(const c of W.carpets){ if(c.mill){ const m=c.mill, a=game.time*m.m.sp+m.a0, ox=c.x, oy=c.y; c.x=m.m.cx+Math.cos(a)*m.m.r-c.w/2; c.y=m.m.cy+Math.sin(a)*m.m.r; if(!c.t){ c.t=1; c.dx=0; c.dy=0; } else { c.dx=c.x-ox; c.dy=c.y-oy; } continue; } const ox=c.x; c.t+=dt; c.x+=c.dir*38*dt; if(c.x>c.x1){c.x=c.x1;c.dir=-1;} if(c.x<c.x0){c.x=c.x0;c.dir=1;} c.dx=c.x-ox;
-    if(c.boat){ c.pir={x:c.x+3,y:c.y-24,w:16,h:24}; const on=W.P.carpet===c&&W.P.onGround; if(on&&!c.boarded){ c.boarded=true; say(W.P,'Priopio, vielen Dank für deine Dienste!',2.6); } if(c.boarded&&!c.bye&&W.P.onGround&&W.P.carpet!==c&&W.P.x>c.x1+c.w-4){ c.bye=true; say(c.pir,'Gute Reise, alter Freund!',2.6,true); } } }
+    if(c.boat){ c.pir={x:c.x+3,y:c.y-24,w:16,h:24}; const on=W.P.carpet===c&&W.P.onGround; if(on&&!c.boarded){ c.boarded=true; say(W.P,'Praiopio, vielen Dank für deine Dienste!',2.6); } if(c.boarded&&!c.bye&&W.P.onGround&&W.P.carpet!==c&&W.P.x>c.x1+c.w-4){ c.bye=true; say(c.pir,'Gute Reise, alter Freund!',2.6,true); } } }
   if(updCut(dt,jp)) jp=false; const locked=!!game.cut||!!game.finaleLock; if(game.waitMove&&!locked&&(input.left||input.right||jp)) game.waitMove=false;
   updPlayer(dt,locked?false:jp,locked?false:ap);
   if(!game.cut&&!game.waitMove) for(const e of W.enemies) updEnemy(e,dt);
