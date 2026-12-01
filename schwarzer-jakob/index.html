@@ -91,7 +91,7 @@ ol.board li span{float:right;font-weight:700}
  <div id="val-ilana" class="val" style="left:150px;top:350px"></div>
  <div id="val-alrigio" class="val" style="left:810px;top:350px"></div>
  <div id="banner"></div>
- <div id="top"><button id="music" class="alt" aria-pressed="false">♪ Geräusche</button><button id="showBoard" class="alt">Bestenliste</button><button id="leave" class="alt">Aufstehen</button></div>
+ <div id="top"><button id="music" class="alt" aria-pressed="false">♪ Ton</button><button id="showBoard" class="alt">Bestenliste</button><button id="leave" class="alt">Aufstehen</button></div>
  <div id="panel">
   <div id="betbox"><div class="label">Einsatz</div>
    <div class="chips"><button class="chip" data-b="5">5</button><button class="chip" data-b="10">10</button><button class="chip" data-b="25">25</button></div>
@@ -470,16 +470,52 @@ function mug(){ if(!musicOn) return; const t=AC.currentTime+.05, pan=Math.random
  const n=noiseSrc(), lp=AC.createBiquadFilter(), ng=AC.createGain(); lp.type='lowpass'; lp.frequency.value=900; ng.gain.setValueAtTime(.35,t); ng.gain.exponentialRampToValueAtTime(.0001,t+.06);
  n.connect(lp).connect(ng); out(ng,pan,.4); out(g,pan,.4); n.start(t); n.stop(t+.1);
  timers.push(setTimeout(mug, 14000+Math.random()*30000)); }
-function setMusic(on){ musicOn=on; $('music').setAttribute('aria-pressed',on); $('music').textContent= on?'♪ Geräusche an':'♪ Geräusche aus'; try{localStorage.setItem('sjTon2',on?'1':'0');}catch(e){}
+
+/* ---------- Bar-Piano: echte Klavieraufnahmen (tonejs-instruments, MIT), Begleitung wird endlos erzeugt ---------- */
+const PS={}, PNAMES=[]; for(let o=1;o<=6;o++) for(const [n,pc] of [['C',0],['Ds',3],['Fs',6],['A',9]]) PNAMES.push([n+o, 12*(o+1)+pc]);
+let pLoaded=null, pGain=null, pNext=0, pBar=0, pTimer=null;
+function loadPiano(){ if(pLoaded) return pLoaded;
+ pLoaded=Promise.all(PNAMES.map(([f,m])=>fetch('piano/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{PS[m]=buf;}).catch(()=>{})));
+ return pLoaded; }
+function pnote(m,t,vel,dur){ const keys=Object.keys(PS).map(Number); if(!keys.length) return;
+ let k=keys[0]; for(const x of keys) if(Math.abs(x-m)<Math.abs(k-m)) k=x;
+ const src=AC.createBufferSource(), g=AC.createGain(); src.buffer=PS[k]; src.playbackRate.value=Math.pow(2,(m-k)/12);
+ g.gain.setValueAtTime(vel,t); g.gain.setValueAtTime(vel,t+dur); g.gain.linearRampToValueAtTime(0,t+dur+.6);
+ src.connect(g).connect(pGain); src.start(t); src.stop(t+dur+.7); }
+// ruhige Jazz-Ballade in F: Begleitakkorde (ohne Grundton) + Bass + locker gespielte Melodie
+const PROG=[
+ {b:43,v:[58,62,65,69],sc:[67,70,72,74,77]},   // Gm9
+ {b:48,v:[58,62,64,69],sc:[67,69,70,72,74]},   // C13
+ {b:41,v:[57,60,64,67],sc:[65,67,69,72,76]},   // Fmaj9
+ {b:50,v:[57,60,64,65],sc:[65,69,72,74,77]},   // Dm9
+ {b:46,v:[57,62,65,69],sc:[65,69,70,74,77]},   // Bbmaj7
+ {b:45,v:[55,60,64,67],sc:[64,67,69,72,76]},   // Am7
+ {b:43,v:[58,62,65,69],sc:[67,70,72,74,77]},   // Gm9
+ {b:48,v:[58,60,65,67],sc:[65,67,70,72,74]}];  // C7sus
+const BEAT=60/66;
+function pianoBar(t){ const c=PROG[pBar%PROG.length], hum=()=>Math.random()*.025;
+ pnote(c.b,t+hum(),.55,BEAT*3.6); if(Math.random()<.5) pnote(c.b+7,t+BEAT*2+hum(),.32,BEAT*1.8);
+ c.v.forEach((m,i)=>pnote(m,t+i*.018+hum(),.26,BEAT*1.9));
+ if(Math.random()<.7) c.v.forEach((m,i)=>pnote(m,t+BEAT*2.5+i*.015+hum(),.18,BEAT*1.3));
+ // Melodie: 0–4 Töne, oft Pausen
+ const n=Math.random()<.25?0:1+Math.floor(Math.random()*3); let beat=Math.random()<.5?0:.5;
+ for(let i=0;i<n && beat<3.6;i++){ const m=c.sc[Math.floor(Math.random()*c.sc.length)];
+  const len=[.5,1,1,1.5,2][Math.floor(Math.random()*5)];
+  pnote(m,t+BEAT*beat+hum(),.3+Math.random()*.15,BEAT*len); beat+=len+(Math.random()<.4?.5:0); }
+ pBar++; }
+function pianoTick(){ if(!musicOn||!AC) return; while(pNext < AC.currentTime+1.5){ pianoBar(pNext); pNext += BEAT*4; } pTimer=setTimeout(pianoTick,250); }
+function pianoStart(){ if(!pGain){ pGain=AC.createGain(); pGain.gain.value=.5; pGain.connect(mGain); const w=AC.createGain(); w.gain.value=.35; pGain.connect(w).connect(verb); }
+ loadPiano().then(()=>{ if(!musicOn) return; clearTimeout(pTimer); pNext=AC.currentTime+.2; pianoTick(); }); }
+function setMusic(on){ musicOn=on; $('music').setAttribute('aria-pressed',on); $('music').textContent= on?'♪ Ton an':'♪ Ton aus'; try{localStorage.setItem('sjTon2',on?'1':'0');}catch(e){}
  timers.forEach(clearTimeout); timers=[];
  if(on){ try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); mGain=AC.createGain(); mGain.gain.value=1.6; const comp=AC.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; mGain.connect(comp).connect(AC.destination);
      verb=mkReverb(); const vg=AC.createGain(); vg.gain.value=.5; verb.connect(vg).connect(AC.destination);
      noiseBuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
-   AC.resume(); fire(); timers.push(setTimeout(coins,3000)); timers.push(setTimeout(mug,7000)); }catch(e){} }
- else if(AC) AC.suspend(); }
+   AC.resume(); fire(); timers.push(setTimeout(coins,3000)); timers.push(setTimeout(mug,7000)); pianoStart(); }catch(e){} }
+ else { clearTimeout(pTimer); if(AC) AC.suspend(); } }
 $('music').addEventListener('click',()=>setMusic(!musicOn));
 let wantMusic=true; try{ wantMusic = localStorage.getItem('sjTon2')!=='0'; }catch(e){}
-$('music').textContent = wantMusic?'♪ Geräusche an':'♪ Geräusche aus';
+$('music').textContent = wantMusic?'♪ Ton an':'♪ Ton aus';
 $('sit').addEventListener('click',()=>{ if(wantMusic && !musicOn) setMusic(true); });
 
 $('showBoard').addEventListener('click',showBoard); $('introBoard').addEventListener('click',showBoard);
@@ -487,7 +523,7 @@ $('rulesBtn').addEventListener('click',()=>$('rules').classList.add('on'));
 $('closeRules').addEventListener('click',()=>$('rules').classList.remove('on'));
 $('closeBoard').addEventListener('click',()=>$('board').classList.remove('on'));
 $('save').addEventListener('click',save); $('again').addEventListener('click',restart);
-$('quit').addEventListener('click',()=>{ try{ timers.forEach(clearTimeout); timers=[]; musicOn=false; if(AC) AC.suspend(); }catch(e){}
+$('quit').addEventListener('click',()=>{ try{ timers.forEach(clearTimeout); timers=[]; clearTimeout(pTimer); musicOn=false; if(AC) AC.suspend(); }catch(e){}
  try{ const f=document.exitFullscreen||document.webkitExitFullscreen; if(f&&(document.fullscreenElement||document.webkitFullscreenElement)) f.call(document); }catch(e){}
  $('end').classList.remove('on'); $('bye').classList.add('on');
  setTimeout(()=>{ try{ window.close(); }catch(e){} }, 300); });
