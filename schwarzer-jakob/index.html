@@ -82,7 +82,7 @@ ol.board li span{float:right;font-weight:700}
  <img id="scene" src="t_all.jpg" alt="Spieltisch mit Ilana, Alrigio und Selinde">
  <div id="vignette"></div>
  <div id="cards"></div>
- <div id="hud"><div class="purse"><span class="coin"></span><span id="purse">100</span> Dukaten</div><div class="bet" id="betlbl"></div><button id="rulesBtn" class="alt" style="min-height:32px;font-size:15px;padding:2px 12px">Regelwerk</button></div>
+ <div id="hud"><div class="purse"><span class="coin"></span><span id="purse">100</span> Dukaten</div><div class="bet" id="betlbl"></div><div class="bet" id="potlbl"></div><button id="rulesBtn" class="alt" style="min-height:32px;font-size:15px;padding:2px 12px">Regelwerk</button></div>
  <div class="bub" id="bSe"><b>Selinde</b><span></span></div>
  <div class="bub" id="bIl"><b>Ilana</b><span></span></div>
  <div class="bub" id="bAl"><b>Alrigio</b><span></span></div>
@@ -125,12 +125,14 @@ ol.board li span{float:right;font-weight:700}
  <div class="screen" id="rules"><div class="sheet" style="text-align:left">
   <h2 style="text-align:center">Regelwerk</h2>
   <ul style="padding-left:20px;margin:6px 0">
-   <li>Ziel: näher an 21 als die Bank – ohne darüber zu kommen.</li>
+   <li><b>Wirtshaus-Regel:</b> Alle am Tisch – auch die Bank – setzen denselben Einsatz in einen gemeinsamen Topf.</li>
+   <li>Wer am nächsten an 21 ist, ohne darüber zu kommen, nimmt den ganzen Topf. Bei Gleichstand wird geteilt.</li>
    <li>Gespielt wird mit 32 Karten (7 bis Ass). 7–10 zählen ihren Wert, Bube 2, Dame 3, König 4, das Ass 11.</li>
-   <li>„Karte“ zieht eine weitere Karte, „Stopp“ beendet Euren Zug. Über 21 ist verloren.</li>
-   <li>Die Bank zieht, bis sie mindestens 17 hat. Gleichstand gewinnt die Bank.</li>
-   <li><b>Feuer:</b> zwei Asse auf die Hand gewinnen sofort und zahlen doppelt (2:1). Hat die Bank Feuer, verliert Ihr.</li>
-   <li>Normaler Sieg zahlt 1:1. Einsatz 5, 10 oder 25 Dukaten, Start mit 100.</li>
+   <li>„Karte“ zieht eine weitere Karte, „Stopp“ beendet Euren Zug. Über 21 ist raus.</li>
+   <li>Die Karten der Mitspieler bleiben verdeckt, bis alle fertig sind. Die Bank zieht, bis sie mindestens 17 hat.</li>
+   <li><b>Feuer:</b> Zwei Asse auf die Hand gewinnen sofort den Topf.</li>
+   <li>Überkaufen sich alle, bleibt der Topf liegen und wächst in der nächsten Runde weiter.</li>
+   <li>Einsatz 5, 10 oder 25 Dukaten, Start mit 100.</li>
    <li>Wer aufsteht, kommt mit seinen Dukaten in die Bestenliste.</li>
   </ul>
   <div style="text-align:center"><button id="closeRules">Zurück</button></div>
@@ -267,7 +269,8 @@ const BUB={se:'bSe',ilana:'bIl',alrigio:'bAl'}; const bt={};
 function say(t,who='se',ms=0){ if(who==='se'&&!hasSel) return; const b=$(BUB[who]); b.querySelector('span').textContent=t; b.classList.add('on'); clearTimeout(bt[who]); if(ms) bt[who]=setTimeout(()=>b.classList.remove('on'),ms); }
 function hush(){ for(const k in BUB) if(k!=='se') $(BUB[k]).classList.remove('on'); }
 function banner(t,sub){ $('banner').innerHTML=''; $('banner').append(t); if(sub){const s=document.createElement('small');s.textContent=sub;$('banner').append(s);} $('banner').classList.add('on'); }
-function updHud(){ $('purse').textContent=vod.purse; $('betlbl').textContent = vod.bet?`Einsatz: ${vod.bet}`:'';
+function updPot(){ $('potlbl').textContent = pot?`Topf: ${pot}`:''; }
+function updHud(){ updPot(); $('purse').textContent=vod.purse; $('betlbl').textContent = vod.bet?`Einsatz: ${vod.bet}`:'';
  document.querySelectorAll('.chip').forEach(b=>b.disabled = phase!=='bet' || +b.dataset.b>vod.purse); }
 
 /* ---------- Kartenlage ---------- */
@@ -303,7 +306,7 @@ function showVals(){
  const vt = total(vod.hand); $('vval').textContent = vod.hand.length?`Vod: ${vt}`:''; $('vval').classList.toggle('on', vod.hand.length>0);
  const vis = bank.hand.filter(c=>!c.hidden); $('bval').textContent = bank.hand.length?`${hasSel?'Selinde':'Bank'}: ${total(vis)}${bank.hand.some(c=>c.hidden)?' + ?':''}`:'';
  $('bval').classList.toggle('on', bank.hand.length>0);
- for(const s of seats) if(s.ki){ const e=$('val-'+s.id); e.textContent = s.hand.length?`${s.name}: ${total(s.hand)}`:''; e.classList.toggle('on', s.hand.length>0); }
+ for(const s of seats) if(s.ki){ const e=$('val-'+s.id); const open=s.hand.length&&!s.hand.some(c=>c.hidden); e.textContent = s.hand.length?`${s.name}: ${open?total(s.hand):s.hand.length+' Karten'}`:''; e.classList.toggle('on', s.hand.length>0); }
 }
 
 /* ---------- Ablauf ---------- */
@@ -324,60 +327,69 @@ async function intro(){
  else { const ai=seats.find(s=>s.ki); say(ai.id==='ilana'?'Na, Vod? Setz Dich. Ich nehme Dir gern ein paar Dukaten ab.':'Vod, alter Freund! Setz Dich – heute gewinne ich sowieso.', ai.id, 3500); await wait(1500); }
  phase='bet'; setButtons();
 }
+let pot=0;   // Topf (Wirtshaus-Regel): alle setzen gleich viel, der Beste nimmt alles
 async function startRound(b){
  if(busy) return; busy=true; $('banner').classList.remove('on');
  if(deck.length<18) newDeck(); cardsEl.innerHTML=''; bank.hand=[];
- hush(); for(const s of seats){ s.hand=[]; s.done=false; s.res=null; if(s.ki && s.purse<25) s.purse=START;
-  s.bet = s.ki ? Math.min(s.purse, pick(BETS)) : b; s.purse -= s.bet; }
+ hush(); for(const s of seats){ s.hand=[]; s.done=false; s.res=null; s.bet=b; if(!s.ki) s.purse-=b; }
+ pot += b*(seats.length+1);              // alle Spieler + die Bank zahlen ein
  phase='deal'; setButtons(); showVals();
  say(pick(L['bet'+b]));
- for(let k=0;k<2;k++){ for(const s of seats) if(s.bet) await deal(s); await deal(bank, k===1); }
- // Feuer prüfen
- for(const s of seats) if(s.bet && feuer(s.hand)){ s.res='feuer'; s.done=true; }
- if(feuer(bank.hand)){ reveal(bank.hand[1]); await wait(400); showVals();
-  for(const s of seats) if(!s.res) { s.res='lose'; s.done=true; } return finish('bankFeuer'); }
- // Spielerzüge der Reihe nach
- for(const s of seats){ if(s.done||!s.bet) continue;
-  if(s.ki){ while(total(s.hand) < (s.mut||17)) await deal(s); if(total(s.hand)>21) s.res='bust'; s.done=true; await wait(300); }
+ for(let k=0;k<2;k++){ for(const s of seats) await deal(s, s.ki); await deal(bank, k===1); }
+ // Feuer: zwei Asse gewinnen sofort
+ const fire=[...seats.filter(s=>feuer(s.hand)), ...(feuer(bank.hand)?[bank]:[])];
+ if(fire.length) return showdown(fire,'feuer');
+ // Züge der Reihe nach (Karten der Mitspieler bleiben verdeckt)
+ for(const s of seats){
+  if(s.ki){ while(total(s.hand) < (s.mut||17)) await deal(s,true); s.done=true; await wait(300); }
   else { phase='player'; setButtons(); busy=false; if(Math.random()<.4) say(pick(L.turn)); await new Promise(r=>s.resolve=r); busy=true; phase='deal'; setButtons(); }
  }
- // Bank
+ // Bank spielt mit: zieht bis 17
  reveal(bank.hand[1]); await wait(450); showVals();
- const open = seats.some(s=>s.bet && !s.res);
- if(open) while(total(bank.hand)<17){ await wait(350); await deal(bank); }
- const bt = total(bank.hand);
- for(const s of seats){ if(!s.bet||s.res) continue; const t=total(s.hand);
-  s.res = bt>21 ? 'bankBust' : t>bt ? 'win' : t===bt ? 'tie' : 'lose'; }
- finish();
+ while(total(bank.hand)<17){ await wait(350); await deal(bank); }
+ const all=[...seats, bank].filter(x=>total(x.hand)<=21);
+ const best=Math.max(...all.map(x=>total(x.hand)));
+ showdown(all.filter(x=>total(x.hand)===best), all.length?'':'none');
+}
+async function showdown(winners, why){
+ // alle Karten aufdecken
+ for(const x of [...seats, bank]) for(const c of x.hand) if(c.hidden) reveal(c);
+ await wait(450); showVals();
+ const name = x => x===bank ? (hasSel?'Selinde':'Die Bank') : x.name;
+ let share=0;
+ if(why==='none' || !winners.length){ winners=[]; }
+ else { share=Math.floor(pot/winners.length); pot -= share*winners.length; if(winners.includes(vod)) vod.purse += share; }
+ finish(winners, share, why);
 }
 async function hit(){ if(phase!=='player'||busy) return; busy=true; await deal(vod);
  const t=total(vod.hand); busy=false;
- if(t>21){ vod.res='bust'; vod.done=true; vod.resolve(); } else if(t===21) stand(); }
+ if(t>21){ vod.done=true; vod.resolve(); } else if(t===21) stand(); }
 function stand(){ if(phase!=='player') return; vod.done=true; vod.resolve(); }
 
-function finish(special){
- for(const s of seats){ if(!s.bet) continue;
-  const pay = s.res==='feuer'?s.bet*3 : (s.res==='win'||s.res==='bankBust')?s.bet*2 : 0; s.purse += pay; s.gain = pay - s.bet; }
- const r=vod.res, won = ['win','bankBust','feuer'].includes(r);
+function finish(winners, share, why){
+ const won = winners.includes(vod), solo = won && winners.length===1;
+ const bust = total(vod.hand)>21;
  streak = won ? Math.max(1,streak+1) : Math.min(-1,streak-1);
  let line;
- if(special==='bankFeuer') line=pick(L.bankFeuer);
- else if(r==='feuer') line=pick(L.feuer);
- else if(r==='bust') line=pick(L.bust);
- else if(r==='bankBust') line=pick(L.bankBust);
- else if(r==='win') line = total(vod.hand)===21?pick(L.win21):pick(L.win);
- else if(r==='tie') line=pick(L.tie);
+ if(!winners.length) line='Alle überkauft? Dann bleibt der Topf liegen. Er wird nur fetter.';
+ else if(why==='feuer' && won) line=pick(L.feuer);
+ else if(why==='feuer' && winners.includes(bank)) line=pick(L.bankFeuer);
+ else if(won && !solo) line=pick(L.tie);
+ else if(won) line = total(vod.hand)===21?pick(L.win21):pick(L.win);
+ else if(bust) line=pick(L.bust);
+ else if(winners.includes(bank)) line=pick(L.lose);
  else line=pick(L.lose);
  if(streak===3) line=pick(L.hot); if(streak===-3) line=pick(L.cold);
  say(line);
- for(const s of seats) if(s.ki&&s.bet){ const w=['win','bankBust','feuer'].includes(s.res); $('val-'+s.id).textContent=`${s.name}: ${total(s.hand)} · ${w?'gewinnt':s.res==='tie'?'Gleichstand':'verliert'}`; }
- const vodLost = !won;
- const quip = seats.filter(s=>s.ki&&s.bet).map(s=>{ const w=['win','bankBust','feuer'].includes(s.res), k=s.id==='ilana'?'il':'al';
-   return {s, t: w ? (vodLost&&Math.random()<.4 ? L[k+'Tease'] : L[k+'Win']) : (Math.random()<.5?L[k+'Lose']:null), w}; }).filter(q=>q.t);
+ for(const s of seats) if(s.ki){ const t=total(s.hand); $('val-'+s.id).textContent=`${s.name}: ${t}${t>21?' · überkauft':winners.includes(s)?' · nimmt den Topf':''}`; $('val-'+s.id).classList.add('on'); }
+ const quip = seats.filter(s=>s.ki).map(s=>{ const w=winners.includes(s), k=s.id==='ilana'?'il':'al';
+   return {s, t: w ? (!won&&Math.random()<.4 ? L[k+'Tease'] : L[k+'Win']) : (Math.random()<.4?L[k+'Lose']:null), w}; }).filter(q=>q.t);
  quip.sort((a,b)=>b.w-a.w).slice(0, Math.random()<.5?1:2).forEach((q,i)=>setTimeout(()=>say(pick(q.t),q.s.id,4200),1300+i*1500));
- const titles={feuer:'Feuer!',win:'Gewonnen',bankBust:'Bank überkauft',bust:'Überkauft',tie:'Gleichstand',lose:'Verloren'};
- banner(titles[r]||'Verloren', vod.gain>0?`+${vod.gain} Dukaten`:`−${vod.bet} Dukaten`);
- busy=false;
+ const names = winners.map(x=> x===vod?'Ihr':(x===bank?(hasSel?'Selinde':'Die Bank'):x.name));
+ if(!winners.length) banner('Alle überkauft', `Der Topf (${pot}) bleibt liegen`);
+ else if(won) banner(why==='feuer'?'Feuer!':(solo?'Topf gewonnen':'Topf geteilt'), `+${share} Dukaten`);
+ else banner(bust?'Überkauft':`${names.join(' & ')} ${names.length>1?'teilen':'nimmt'} den Topf`, `−${vod.bet} Dukaten`);
+ busy=false; updPot();
  if(vod.purse < BETS[0]){ phase='over'; setButtons(); setTimeout(()=>{ say(L.broke); endScreen(true); }, 1800); return; }
  phase='result'; setButtons();
 }
@@ -413,7 +425,7 @@ async function showBoard(){
    li.textContent=x.document.fields.n.stringValue; sp.textContent=x.document.fields.s.integerValue; li.append(sp); ol.append(li); } }
  catch(e){ ol.innerHTML=''; $('boardNote').textContent='Die Bestenliste ist hier nicht erreichbar (funktioniert in der GitHub-Version).'; }
 }
-function restart(){ $('end').classList.remove('on'); vod.purse=START; vod.bet=0; streak=0; newDeck(); phase='intro'; setButtons(); $('banner').classList.remove('on'); $('bSe').classList.remove('on'); $('intro').classList.add('on'); }
+function restart(){ $('end').classList.remove('on'); pot=0; vod.purse=START; vod.bet=0; streak=0; newDeck(); phase='intro'; setButtons(); $('banner').classList.remove('on'); $('bSe').classList.remove('on'); $('intro').classList.add('on'); }
 
 /* ---------- Bedienung ---------- */
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ if(phase==='bet') startRound(+b.dataset.b); }));
