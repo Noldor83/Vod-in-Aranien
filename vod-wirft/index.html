@@ -51,7 +51,7 @@ p{margin:.4em 0;font-size:1.05em;line-height:1.35}
 #nameBox input{font:inherit;width:9em;padding:.2em .4em;border:2px solid #7a5230;border-radius:6px;background:#fffaf0;text-align:center}
 #endBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2em;font-style:normal;flex:none}
 #endBar .btn{margin:.2em .25em;padding:.35em 1em}
-#saveBox{display:inline-flex;align-items:center;gap:.3em}
+#saveBox{display:inline-flex;align-items:center;gap:.3em}#doneBox{align-items:center;gap:.4em;flex-wrap:wrap;justify-content:center}#doneTxt{font-style:normal;font-size:1.15em;color:#fff;background:#2e6b2a;padding:.25em .7em;border-radius:8px;box-shadow:0 2px 0 #1b4419}.tabs{display:flex;gap:.4em;justify-content:center;margin:.2em 0 .4em}.tab{font:inherit;padding:.3em 1.2em;border:2px solid #6b4a24;border-radius:8px;background:#efe0bf;color:#5a3a16;cursor:pointer}.tab.on{background:#5a1414;color:#f6ead0;border-color:#5a1414}tr.me td{background:#f3d36b;font-weight:bold}#boardBody{max-height:58vh;overflow:auto}
 #letter .sig{text-align:right;margin-top:.6em}
 #letter .pts{font-style:normal;text-align:center;font-weight:bold;font-size:1.1em;color:#5a1414;margin:.3em 0;flex:none}
 input{font:inherit;font-size:1.1em;padding:.3em .5em;border:2px solid #6b4a24;border-radius:6px;width:11em;background:#fffaf0}
@@ -125,6 +125,7 @@ td.r{text-align:right;font-weight:bold}
 
 <div class="ov" id="ovBoard"><div class="panel">
 <h2>Bestenliste</h2>
+<div class="tabs"><button class="tab on" id="tabD" onclick="showBoard('d')">Duell</button><button class="tab" id="tabT" onclick="showBoard('t')">Turnier</button></div>
 <div id="boardBody">Lade …</div>
 <button class="btn alt" onclick="closeBoard()">Zurück</button>
 </div></div>
@@ -133,7 +134,7 @@ td.r{text-align:right;font-weight:bold}
 <h2 style="text-align:center;margin:0 0 .2em" id="endTitle"></h2>
 <div id="letterScroll"><div id="letterTxt"></div><div class="sig" id="sig">Hochachtungsvoll,<br>Sno aus Boronsberg</div></div>
 <div class="pts" id="endPts"></div>
-<div id="endBar"><span id="saveBox"><input id="nameIn" maxlength="16" placeholder="Dein Name"><button class="btn" id="bSave" onclick="saveScore()">Eintragen</button></span><button class="btn" id="bNext" onclick="tourNext()" style="display:none">Weiter</button><button class="btn" onclick="again()">Nochmal</button><button class="btn alt" onclick="toStart()">Beenden</button></div>
+<div id="endBar"><span id="saveBox"><input id="nameIn" maxlength="16" placeholder="Dein Name"><button class="btn" id="bSave" onclick="saveScore()">Eintragen</button></span><span id="doneBox" style="display:none"><b id="doneTxt"></b><button class="btn" onclick="showBoard(lastSaved?lastSaved.k:'d')">Bestenliste ansehen</button></span><button class="btn" id="bNext" onclick="tourNext()" style="display:none">Weiter</button><button class="btn" onclick="again()">Nochmal</button><button class="btn alt" onclick="toStart()">Beenden</button></div>
 <div id="saveMsg" style="font-style:normal;font-size:.9em;text-align:center"></div>
 </div></div>
 </div></div>
@@ -342,6 +343,8 @@ function tourNext(){if(TOUR&&TOUR.stage<3){TOUR.stage++;tourGo()}}
 function teleport(p){gpuff(p);const c=[];for(let i=3;i<B.length;i++)if(i!==p.at)c.push(i);p.at=pick(c);p.mem={};gpuff(p);SFX.fwoosh()}
 function gpuff(p){const o=posOf(p);for(let i=0;i<30;i++){const a=R(0,6.28),v=R(40,200);S.parts.push({x:o.x+R(-20,20),y:o.y-R(20,140),vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:R(.5,1.1),c:pick(['#6dff7a','#2fbf4a','#bfffc4','#1a6a2a']),s:R(4,10)})}}
 const byId=id=>id==='donation'?BOSS:FIG.find(f=>f.id===id)||NPC.find(f=>f.id===id);
+const PVC={};function pv(id){const f=byId(id);if(!(f.npc||f.boss))return f;if(PVC[id])return PVC[id];const d=id==='donation';return PVC[id]=Object.assign({},f,{pv:true,hits:0,tele:false,windF:1,stars:null,projs:d?['krug','keule','feuer','beil']:f.projs,geschoss:d?'Wechselt bei jedem Wurf':f.geschoss,vorteil:'Freigespielt: eigenes Aussehen und Geschoss',nachteil:'Als Spielfigur ohne Turnier-Vorteile'})}
+function allFree(){return UNL.includes('borbarad')&&!TOUR}
 const Lof=p=>(p.base||p.fig).lines,idOf=p=>(p.base||p.fig).id,nameOf=p=>(p.base||p.fig).name;
 
 /* ---------- Ton ---------- */
@@ -564,7 +567,7 @@ function crater(x,y,r){
 /* ---------- Spielzustand ---------- */
 let S=null;
 function newState(pl,cp){
- const P={fig:byId(pl),side:0,cpu:false,score:0,throws:0},C={fig:byId(cp),side:1,cpu:!mode2,score:0,throws:0};P.pname=names[0];C.pname=names[1];if(cp==='donation')C.base=BOSS;
+ const P={fig:pv(pl),side:0,cpu:false,score:0,throws:0},C={fig:mode2?pv(cp):byId(cp),side:1,cpu:!mode2,score:0,throws:0};P.pname=names[0];C.pname=names[1];if(cp==='donation'&&!mode2)C.base=BOSS;
  return {pl:[P,C],turn:0,phase:'idle',proj:null,parts:[],bubbles:[],wind:0,drag:null,ai:null,eatCount:0,sunHits:0,signLost:0,selfHits:0,t:0,flash:0,over:false,shake:0,dk:{dr:null,ba:null,tDr:R(25,55),tBa:R(12,35)}}
 }
 function posOf(p){const b=p.at!=null&&B[p.at]?B[p.at]:p.side===0?B[0]:B[B.length-1];const x=p.side===0?b.x+b.w*.5:b.x+b.w*.5;return {x,y:H-b.h}}
@@ -634,7 +637,7 @@ function endThrow(victim,x,y){
   S.phase='point';S.waitT=2.8;S.nextTurn=S.pl.indexOf(victim===thr?thr:victim);
   const need=victim===thr?1:(victim.fig.hits||1);
   if(scorer.score<need){S.keepCity=true;victim.weak=true;if(victim.at!=null){gpuff(victim);victim.at=null}setTimeout(()=>S&&say(victim,['Meine Macht … nein! Das ist noch nicht vorbei!']),1400)}
-  if(scorer.score>=need){S.winner=scorer;S.phase='over';S.waitT=3.8;if(victim!==thr&&victim.fig.id==='borbarad')startFinale(victim);scorer.pose='win';scorer.poseT=99;setTimeout(()=>S&&S.winner===scorer&&say(scorer,(()=>{const lo=S.pl.find(q=>q!==scorer),wv=Lof(scorer).winVs;return wv&&wv[idOf(lo)]||Lof(scorer).win})()),2500)}
+  if(scorer.score>=need){S.winner=scorer;S.phase='over';S.waitT=3.8;if(victim!==thr&&victim.fig.id==='borbarad'&&!victim.fig.pv)startFinale(victim);scorer.pose='win';scorer.poseT=99;setTimeout(()=>S&&S.winner===scorer&&say(scorer,(()=>{const lo=S.pl.find(q=>q!==scorer),wv=Lof(scorer).winVs;return wv&&wv[idOf(lo)]||Lof(scorer).win})()),2500)}
  }else{
   if(Math.random()<.6)say(thr,lineFor(thr,'miss',opp));else if(Math.random()<.7)say(opp,lineFor(opp,'oppMiss',thr));
   if(thr.base&&thr.fig!==thr.base)setTimeout(()=>{if(S&&thr.fig!==thr.base&&S.phase!=='morph'){thr.fig=thr.base;thr.pose='stand';puff(thr)}},700);
@@ -916,10 +919,10 @@ function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
 function showSelect(m){mode2=!!m;goFull();startMusic();pick1=null;renderSel()}
 function renderSel(){
  const step2=!!pick1;$('selTitle').textContent=TOUR?'Turnier: Wähle deine Figur':mode2?(step2?'Spieler 2: Wähle deine Figur':'Spieler 1: Wähle deine Figur'):(step2?'Wähle deinen Gegner':'Wähle deine Figur');
- const list=FIG.filter(f=>!step2||f.id!==pick1).concat(step2&&!mode2?TSEQ.map(byId):[]);
- $('selCards').innerHTML=list.map(f=>(f.npc||f.boss)&&!UNL.includes(f.id)?`<div class="card locked" onclick="lockHint('${f.id}')"><img src="${A[f.poses.stand]}" style="filter:brightness(0) opacity(.4)"><b>???</b><small style="text-align:center">🔒 Gesperrt<br>Im Turnier freispielen</small></div>`:`<div class="card" onclick="selFig('${f.id}')"><img src="${A[f.poses.stand]}"><b>${f.name}</b><small><b style="font-size:1em">Geschoss:</b> ${f.geschoss}<br>➕ ${f.vorteil}<br>➖ ${f.nachteil}${step2&&!mode2?(f.boss?'<br>Stärke: wechselt mit der Gestalt':`<br>Stärke als Gegner: <span class="stars">${f.stars||stars(f.strength)}</span>`):''}</small></div>`).join('');
+ const opp=step2&&!mode2,list=FIG.concat(opp?TSEQ.map(byId):TOUR?[]:allFree()?TSEQ.map(pv):TSEQ.map(id=>Object.assign({},byId(id),{lockP:true}))).filter(f=>!step2||f.id!==pick1);
+ $('selCards').innerHTML=list.map(f=>f.lockP||(f.npc||f.boss)&&!UNL.includes(f.id)?`<div class="card locked" onclick="lockHint('${f.id}',${!!f.lockP})"><img src="${A[f.poses.stand]}" style="filter:brightness(0) opacity(.4)"><b>???</b><small style="text-align:center">🔒 Gesperrt<br>${f.lockP?'Turnier abschließen':'Im Turnier freispielen'}</small></div>`:`<div class="card" onclick="selFig('${f.id}')"><img src="${A[f.poses.stand]}"><b>${f.name}</b><small><b style="font-size:1em">Geschoss:</b> ${f.geschoss}<br>➕ ${f.vorteil}<br>➖ ${f.nachteil}${step2&&!mode2?(f.boss?'<br>Stärke: wechselt mit der Gestalt':`<br>Stärke als Gegner: <span class="stars">${f.stars||stars(f.strength)}</span>`):''}</small></div>`).join('');
  ovs('ovSel');const c=$('selCards');c.scrollLeft=0;c.onscroll=updArr;setTimeout(updArr,50)}
-let lockT=null;function lockHint(id){const st=TSEQ.indexOf(id)+1,m=$('lockMsg');m.textContent=`🔒 Gesperrt – besiege diesen Gegner im Turnier (${st===4?'Finale':'Stufe '+st}), um ihn freizuspielen.`;m.style.display='';clearTimeout(lockT);lockT=setTimeout(()=>m.style.display='none',3500)}
+let lockT=null;function lockHint(id,pl){const st=TSEQ.indexOf(id)+1,m=$('lockMsg');m.textContent=pl?'🔒 Gesperrt – gewinne das ganze Turnier (Borbarad besiegen), dann sind alle Turniergegner als Spielfigur wählbar.':`🔒 Gesperrt – besiege diesen Gegner im Turnier (${st===4?'Finale':'Stufe '+st}), um ihn freizuspielen.`;m.style.display='';clearTimeout(lockT);lockT=setTimeout(()=>m.style.display='none',3500)}
 function updArr(){const c=$('selCards');$('arrL').classList.toggle('off',c.scrollLeft<8);$('arrR').classList.toggle('off',c.scrollLeft+c.clientWidth>=c.scrollWidth-8)}
 function scrollCards(d){const c=$('selCards');c.scrollBy({left:d*c.clientWidth*.8,behavior:'smooth'})}
 function selFig(id){if(!pick1){pick1=id;if(TOUR)return tourGo();renderSel()}else{pick2=id;showMapSel()}}
@@ -1019,7 +1022,8 @@ function showEnd(){
  $('sig').innerHTML=sig;
  $('letterTxt').innerHTML=t;
  $('endPts').textContent=won?`${P.fig.name} gegen ${C.fig.name}: ${pts.toLocaleString('de-DE')} Punkte`:`${S.pl[0].score} : ${S.pl[1].score} – keine Punkte`;
- $('saveBox').style.display=won&&!(C.base||C.fig).npc?'inline-flex':'none';$('saveMsg').textContent='';$('bSave').disabled=false;if(note)$('endPts').textContent+=note;if(TOUR&&won&&TOUR.stage===3)$('endTitle').textContent='Turnier gewonnen!';
+ let canSave=won&&!(C.base||C.fig).npc&&!P.fig.pv&&!C.fig.pv;if(TOUR&&won){TOUR.pts=(TOUR.pts||0)+pts;if(TOUR.stage===3){canSave=true;lastResult={tour:true,pts:TOUR.pts,fig:P.fig.id}}}
+ $('saveBox').style.display=canSave?'inline-flex':'none';$('doneBox').style.display='none';$('saveMsg').textContent='';$('bSave').disabled=false;$('bSave').textContent='Eintragen';saving=false;if(note)$('endPts').textContent+=note;if(TOUR&&won&&TOUR.stage===3){$('endTitle').textContent='Turnier gewonnen!';$('endPts').textContent+=` · Turnier gesamt: ${TOUR.pts.toLocaleString('de-DE')} Punkte`}
  try{$('nameIn').value=localStorage.getItem('vw_name')||''}catch(e){}
  $('hud').classList.remove('on');ovs('ovEnd');
 }
@@ -1029,7 +1033,7 @@ function showEnd2(){
  $('endTitle').textContent=w.pname+' gewinnt!';
  $('letterScroll').style.display='none';
  $('endPts').textContent=`${w.pname} (${nameOf(w)}) besiegt ${l.pname} (${nameOf(l)})`+(S.selfHits?' – per Eigentor':'');
- $('saveBox').style.display='none';$('saveMsg').textContent='';
+ $('saveBox').style.display='none';$('doneBox').style.display='none';$('saveMsg').textContent='';
  $('hud').classList.remove('on');ovs('ovEnd');
 }
 
@@ -1039,21 +1043,37 @@ const FS='https://firestore.googleapis.com/v1/projects/vod-in-aranien/databases/
 function enc(p,f,o){const fi=FIG.findIndex(x=>x.id===f);return p*100+fi*10+(o==='donation'?fi:FIG.findIndex(x=>x.id===o))}
 function dec(s){const fi=Math.floor(s/10)%10,oi=s%10;return {p:Math.floor(s/100),f:FIG[fi],o:fi===oi?BOSS:FIG[oi]}}
 function localList(){try{return JSON.parse(localStorage.getItem('vw_local')||'[]')}catch(e){return []}}
+const FST='https://firestore.googleapis.com/v1/projects/vod-in-aranien/databases/(default)/documents/spiele/'+GAME+'-turnier';
+// Turnier: s = Gesamtpunkte*10 + Figur
+let lastSaved=null,boardKind='d',saving=false;
+function localList(k){try{return JSON.parse(localStorage.getItem(k==='t'?'vw_local_t':'vw_local')||'[]')}catch(e){return []}}
+async function fetchTop(k,lim){const r=await fetch((k==='t'?FST:FS)+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:lim}})});if(!r.ok)throw 0;const j=await r.json();return j.filter(x=>x.document).map(x=>({n:x.document.fields.n.stringValue,s:+x.document.fields.s.integerValue,t:+((x.document.fields.t||{}).integerValue||0)}))}
 async function saveScore(){
- const n=($('nameIn').value||'').trim().slice(0,16);if(!n){$('saveMsg').textContent='Bitte einen Namen eingeben.';return}
+ if(saving||!lastResult)return;
+ const n=($('nameIn').value||'').trim().slice(0,16);if(!n){$('saveMsg').textContent='Bitte einen Namen eingeben.';$('nameIn').focus();return}
+ saving=true;$('bSave').disabled=true;$('bSave').textContent='Speichere …';$('saveMsg').textContent='';
  try{localStorage.setItem('vw_name',n)}catch(e){}
- const s=enc(lastResult.pts,lastResult.fig,lastResult.opp),t=Date.now();
- $('saveMsg').textContent='Speichere …';
- try{const r=await fetch(FS+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:n},s:{integerValue:String(s)},t:{integerValue:String(t)}}})});if(!r.ok)throw 0;$('saveMsg').textContent='Eingetragen!';$('bSave').disabled=true}
- catch(e){const L=localList();L.push({n,s,t});try{localStorage.setItem('vw_local',JSON.stringify(L))}catch(_){}
-  $('saveMsg').textContent='Online-Bestenliste nicht erreichbar – lokal gespeichert.';$('bSave').disabled=true}
+ const k=lastResult.tour?'t':'d',sc=k==='t'?lastResult.pts*10+Math.max(0,FIG.findIndex(x=>x.id===lastResult.fig)):enc(lastResult.pts,lastResult.fig,lastResult.opp),t=Date.now();
+ let txt;
+ try{const r=await fetch((k==='t'?FST:FS)+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:n},s:{integerValue:String(sc)},t:{integerValue:String(t)}}})});if(!r.ok)throw 0;
+  lastSaved={k,t,n,s:sc};txt='✓ Eingetragen!';
+  try{const L=await fetchTop(k,100);const i=L.findIndex(x=>x.t===t&&x.n===n);if(i>=0){lastSaved.rank=i+1;txt=`✓ Eingetragen – Platz ${i+1}`+(k==='t'?' im Turnier':'')}}catch(e){}}
+ catch(e){const L=localList(k);L.push({n,s:sc,t});try{localStorage.setItem(k==='t'?'vw_local_t':'vw_local',JSON.stringify(L))}catch(_){}
+  lastSaved={k,t,n,s:sc};txt='✓ Lokal gespeichert (online nicht erreichbar)'}
+ saving=false;$('saveBox').style.display='none';$('doneTxt').textContent=txt;$('doneBox').style.display='inline-flex';
 }
-async function showBoard(){
- ovs('ovBoard');$('boardBody').textContent='Lade …';let rows=null,online=true;
- try{const r=await fetch(FS+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:15}})});if(!r.ok)throw 0;const j=await r.json();rows=j.filter(x=>x.document).map(x=>({n:x.document.fields.n.stringValue,s:+x.document.fields.s.integerValue}))}
- catch(e){online=false;rows=localList().sort((a,b)=>b.s-a.s).slice(0,15)}
+function decT(s){return {p:Math.floor(s/10),f:FIG[s%10]}}
+async function showBoard(k){
+ k=k||boardKind;boardKind=k;ovs('ovBoard');$('tabD').classList.toggle('on',k==='d');$('tabT').classList.toggle('on',k==='t');$('boardBody').textContent='Lade …';let rows=null,online=true;
+ try{rows=await fetchTop(k,100)}catch(e){online=false;rows=localList(k).sort((a,b)=>b.s-a.s)}
+ if(boardKind!==k)return;
  if(!rows.length){$('boardBody').innerHTML='<p>Noch keine Einträge.</p>'+(online?'':'<p><small>Online-Bestenliste hier nicht erreichbar.</small></p>');return}
- $('boardBody').innerHTML='<table>'+rows.map((r,i)=>{const d=dec(r.s);return `<tr><td>${i+1}.</td><td>${esc(r.n)}</td><td>${d.f?d.f.name:'?'} gegen ${d.o?d.o.name:'?'}</td><td class="r">${d.p.toLocaleString('de-DE')}</td></tr>`}).join('')+'</table>'+(online?'':'<p><small>Nur lokale Einträge – die gemeinsame Liste funktioniert auf GitHub.</small></p>');
+ const me=lastSaved&&lastSaved.k===k?rows.findIndex(r=>r.t===lastSaved.t&&r.n===lastSaved.n):-1;
+ const row=(r,i)=>{let mid,p;if(k==='t'){const d=decT(r.s);mid=(d.f?d.f.name:'?')+' – Turnier';p=d.p}else{const d=dec(r.s);mid=`${d.f?d.f.name:'?'} gegen ${d.o?d.o.name:'?'}`;p=d.p}
+  return `<tr${i===me?' class="me"':''}><td>${i+1}.</td><td>${esc(r.n)}</td><td>${mid}</td><td class="r">${p.toLocaleString('de-DE')}</td></tr>`};
+ let h=rows.slice(0,15).map(row).join('');if(me>=15)h+='<tr><td colspan="4" style="text-align:center">…</td></tr>'+row(rows[me],me);
+ $('boardBody').innerHTML='<table>'+h+'</table>'+(online?'':'<p><small>Nur lokale Einträge – die gemeinsame Liste funktioniert auf GitHub.</small></p>');
+ if(me>=0)setTimeout(()=>{const e=document.querySelector('#boardBody tr.me');if(e)e.scrollIntoView({block:'center'})},50);
 }
 function closeBoard(){ovs(S&&S.phase==='end'?'ovEnd':'ovStart')}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
