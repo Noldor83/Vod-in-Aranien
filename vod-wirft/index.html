@@ -79,8 +79,10 @@ td.r{text-align:right;font-weight:bold}
 <button class="btn" onclick="TOUR=null;showSelect(false)">1 Spieler</button><button class="btn" onclick="TOUR=null;showSelect(true)">2 Spieler</button><button class="btn" onclick="startTour()">Turnier</button><br>
 <button class="btn alt" onclick="showRules()">Regelwerk</button>
 <button class="btn alt" onclick="showBoard()">Bestenliste</button>
-<button class="btn alt" onclick="goFull()">Vollbild</button>
+<button class="btn alt" onclick="goFull()">Vollbild</button><br>
+<button class="btn alt" onclick="quitApp()">Beenden</button>
 </div></div></div>
+<div class="ov" id="ovBye"><div class="panel"><h1>Auf bald, Hochlord!</h1><p>Das Spiel ist beendet. Du kannst diesen Tab jetzt schließen.</p><button class="btn" onclick="musKey=null;toStart()">Zurück zum Spiel</button></div></div>
 
 <div class="ov" id="ovSel"><div class="panel">
 <h2 id="selTitle" style="margin-bottom:.1em">Wähle deine Figur</h2>
@@ -903,10 +905,12 @@ let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000)
 
 /* ---------- Menüs ---------- */
 const $=id=>document.getElementById(id);
-function ovs(id){['ovStart','ovSel','ovMap','ovIntro','ovRules','ovBoard','ovEnd'].forEach(o=>$(o).classList.toggle('on',o===id))}
+function ovs(id){['ovBye','ovStart','ovSel','ovMap','ovIntro','ovRules','ovBoard','ovEnd'].forEach(o=>$(o).classList.toggle('on',o===id))}
 let mode2=false,names=['Spieler 1','Spieler 2'],pick1=null,pick2=null,rulesBack='ovStart',boardBack='ovStart';
 function toStart(){S=null;setMusic('bb');$('hud').classList.remove('on');ovs('ovStart')}
 function quitGame(){toStart()}
+function quitApp(){try{stopMusic()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}
+ if(/github\.io$/.test(location.hostname))setTimeout(()=>{location.href='../'},150);else ovs('ovBye')}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
 function showSelect(m){mode2=!!m;goFull();startMusic();pick1=null;renderSel()}
 function renderSel(){
