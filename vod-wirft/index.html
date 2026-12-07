@@ -42,7 +42,7 @@ p{margin:.4em 0;font-size:1.05em;line-height:1.35}
 .score{position:absolute;top:1.5%;font-size:1.35em;font-weight:bold;color:#fff;text-shadow:0 2px 3px #000,0 0 6px #000;padding:0 2%}
 #sL{left:0}#sR{right:0;text-align:right}
 #tourBox .tstage{font-size:.95em;letter-spacing:.2em;text-transform:uppercase;color:#7a1c1c;font-weight:bold;margin-bottom:.3em}#tourBox .trow{display:flex;gap:1.2em;align-items:center;text-align:left}#tPort{height:13em;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:tin .7s ease-out}@keyframes tin{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}#tourBox .tname{font-size:1.9em;font-weight:bold;color:#5a1414}#tourBox .ttitle{font-style:italic;color:#6b4a24;margin-bottom:.2em}#tourBox #tText{min-height:4.2em}#tourBox .ttip{font-style:italic;font-weight:bold;color:#7a1c1c;min-height:1.3em}
-#bAudio{position:absolute;left:1%;top:2%;z-index:50}
+#bExit{position:absolute;left:1%;top:2%;z-index:50;font-weight:bold;font-size:1.1em;color:#5a1414}#bAudio{position:absolute;left:calc(1% + 2.9em);top:2%;z-index:50}
 #topbtns{position:absolute;right:1%;bottom:2%;display:flex;gap:.4em;pointer-events:auto}
 .ib{width:2.4em;height:2.4em;border-radius:50%;border:2px solid #2f2210;background:rgba(239,226,196,.9);font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #letter{max-width:78%;width:78%;text-align:left;font-style:italic;display:flex;flex-direction:column;overflow:hidden;padding:1.4% 2.5%}
@@ -68,9 +68,9 @@ td.r{text-align:right;font-weight:bold}
 <div id="rot"><div>📱↻<br><br>Bitte das Handy <b>quer</b> drehen.<br><br><button class="btn" onclick="goFull()">Vollbild</button></div></div>
 <div id="wrap"><div id="stage">
 <canvas id="cv" width="1280" height="720"></canvas>
-<button class="ib" id="bAudio" title="Ton an/aus">🔊</button>
+<button class="ib" id="bExit" title="Beenden" onclick="exitBtn()">✕</button><button class="ib" id="bAudio" title="Ton an/aus">🔊</button>
 <div id="hud">
-<div id="topbtns"><button class="ib" onclick="goFull()" title="Vollbild">⛶</button><button class="ib" onclick="quitGame()" title="Beenden">✕</button></div></div>
+<div id="topbtns"><button class="ib" onclick="goFull()" title="Vollbild">⛶</button></div></div>
 
 <div class="ov on" id="ovStart"><div class="panel">
 <h1>Vod wirft!</h1>
@@ -909,6 +909,7 @@ function ovs(id){['ovBye','ovStart','ovSel','ovMap','ovIntro','ovRules','ovBoard
 let mode2=false,names=['Spieler 1','Spieler 2'],pick1=null,pick2=null,rulesBack='ovStart',boardBack='ovStart';
 function toStart(){S=null;setMusic('bb');$('hud').classList.remove('on');ovs('ovStart')}
 function quitGame(){toStart()}
+function exitBtn(){if($('ovStart').classList.contains('on')||$('ovBye').classList.contains('on'))quitApp();else{TOUR=null;if(S){S=null}musKey=musKey;toStart()}}
 function quitApp(){try{stopMusic()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}
  if(/github\.io$/.test(location.hostname))setTimeout(()=>{location.href='../'},150);else ovs('ovBye')}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
