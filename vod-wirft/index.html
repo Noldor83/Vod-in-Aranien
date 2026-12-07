@@ -567,7 +567,7 @@ function crater(x,y,r){
 /* ---------- Spielzustand ---------- */
 let S=null;
 function newState(pl,cp){
- const P={fig:pv(pl),side:0,cpu:false,score:0,throws:0},C={fig:mode2?pv(cp):byId(cp),side:1,cpu:!mode2,score:0,throws:0};P.pname=names[0];C.pname=names[1];if(cp==='donation'&&!mode2)C.base=BOSS;
+ const P={fig:pv(pl),side:0,cpu:false,score:0,throws:0},C={fig:mode2?pv(cp):byId(cp),side:1,cpu:!mode2,score:0,throws:0};P.pname=names[0];C.pname=names[1];if(cp==='donation')C.base=BOSS;if(pl==='donation')P.base=BOSS;
  return {pl:[P,C],turn:0,phase:'idle',proj:null,parts:[],bubbles:[],wind:0,drag:null,ai:null,eatCount:0,sunHits:0,signLost:0,selfHits:0,t:0,flash:0,over:false,shake:0,dk:{dr:null,ba:null,tDr:R(25,55),tBa:R(12,35)}}
 }
 function posOf(p){const b=p.at!=null&&B[p.at]?B[p.at]:p.side===0?B[0]:B[B.length-1];const x=p.side===0?b.x+b.w*.5:b.x+b.w*.5;return {x,y:H-b.h}}
@@ -709,10 +709,10 @@ function update(dt){
  if(sign)sign.fall.forEach(l=>{l.vy+=700*dt;l.y+=l.vy*dt;l.x+=l.vx*dt;l.r+=dt*4});
  if(S.flash>0)S.flash-=dt;if(S.shake>0)S.shake-=dt;
  if(S.phase==='fly'){for(let i=0;i<4&&S.proj;i++)stepProj(dt/4)}
- else if(S.phase==='wait'){S.waitT-=dt;if(S.waitT<=0){const p=cur();if(p.cpu){if(p.base){p.fig=p.base;p.pose='cast';p.poseT=99;S.phase='morph';S.morphT=0;S.morphed=false;SFX.morph()}else cpuTurn(p)}else S.phase='aim'}}
+ else if(S.phase==='wait'){S.waitT-=dt;if(S.waitT<=0){const p=cur();if(p.base){p.fig=p.base;p.pose='cast';p.poseT=99;S.phase='morph';S.morphT=0;S.morphed=false;SFX.morph()}else if(p.cpu)cpuTurn(p);else S.phase='aim'}}
  else if(S.phase==='morph'){const p=cur();S.morphT+=dt;if(Math.random()<.6)S.parts.push({x:posOf(p).x+R(-40,40),y:posOf(p).y-R(10,140),vx:R(-30,30),vy:R(-60,-10),life:R(.4,.9),c:pick(['#a35cff','#7a3ad1','#d6a8ff']),s:R(4,9)});
-  if(!S.morphed&&S.morphT>.75){S.morphed=true;p.fig=pick(FIG);p.pose='stand';p.poseT=undefined;puff(p);if(p.fig.id===S.pl[0].fig.id)setTimeout(()=>S&&say(p,BOSS.lines.mirror),200);else if(Math.random()<.3)say(p,BOSS.lines.announce)}
-  if(S.morphT>1.35)cpuTurn(p)}
+  if(!S.morphed&&S.morphT>.75){S.morphed=true;const op=S.pl[1-S.pl.indexOf(p)];p.fig=pick(FIG);p.pose='stand';p.poseT=undefined;puff(p);if(p.fig.id===op.fig.id)setTimeout(()=>S&&say(p,BOSS.lines.mirror),200);else if(Math.random()<.3)say(p,BOSS.lines.announce)}
+  if(S.morphT>1.35){if(p.cpu)cpuTurn(p);else S.phase='aim'}}
  else if(S.phase==='cpuaim'){S.ai.t+=dt;if(S.ai.t>1.1){launch(S.ai.p,S.ai.ang,S.ai.pow);S.ai=null}}
  else if(S.phase==='point'){S.waitT-=dt;if(S.waitT<=0){S.turn=S.nextTurn;newRound()}}
  else if(S.phase==='over'){if(S.fin){finaleUpd(dt);return}S.waitT-=dt;if(S.waitT<=0){S.phase='end';showEnd()}}
@@ -826,7 +826,7 @@ function drawFig(p){
  const w=img.width*f.scale,h=img.height*f.scale,flip=dirOf(p)!==f.baseDir;
  cx.save();if(p.fade!=null)cx.globalAlpha=Math.max(0,p.fade);cx.translate(o.x,o.y);if(flip)cx.scale(-1,1);
  let bob=0;if(poseOf(p)==='eat')bob=Math.sin(S.t*18)*2;
- const mir=p.base&&p.fig!==p.base&&p.fig.id===S.pl[0].fig.id;if(mir)cx.filter='drop-shadow(0 0 7px rgba(255,30,30,.95)) sepia(.5) saturate(2.2) hue-rotate(-25deg)';
+ const mir=p.base&&p.fig!==p.base&&p.fig.id===S.pl[1-S.pl.indexOf(p)].fig.id;if(mir)cx.filter='drop-shadow(0 0 7px rgba(255,30,30,.95)) sepia(.5) saturate(2.2) hue-rotate(-25deg)';
  cx.drawImage(img,-w/2,-h+bob,w,h);cx.filter='none';cx.restore();
  if(S.phase==='aim'&&p===cur()){cx.fillStyle='rgba(255,230,120,.9)';cx.beginPath();const yy=o.y-h-14+Math.sin(S.t*5)*4;cx.moveTo(o.x,yy+12);cx.lineTo(o.x-10,yy);cx.lineTo(o.x+10,yy);cx.fill()}
 }
@@ -966,7 +966,7 @@ function showEnd(){
  if(mode2)return showEnd2();
  $('letterScroll').style.display='';
  const P=S.pl[0],C=S.pl[1],won=S.winner===P,pts=computeScore();
- lastResult={pts,fig:P.fig.id,opp:idOf(C)};if(S.selfHits)laugh(idOf(S.winner));
+ lastResult={pts,fig:idOf(P),opp:idOf(C)};if(S.selfHits)laugh(idOf(S.winner));
  $('endTitle').textContent=won?'Sieg!':'Niederlage';
  const w=idOf(S.winner),l=idOf(S.winner===P?C:P);let t='';
  if(w==='vod'&&l==='pijus')t='Euer Hochwohlgeboren,<br>wie zu erwarten hat der Butterbauch den Kürzeren gezogen. Er sitzt nun in der Schänke und behauptet, der Wind sei bestochen worden.';
