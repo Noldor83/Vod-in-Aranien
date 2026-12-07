@@ -923,7 +923,7 @@ let lockT=null;function lockHint(id){const st=TSEQ.indexOf(id)+1,m=$('lockMsg');
 function updArr(){const c=$('selCards');$('arrL').classList.toggle('off',c.scrollLeft<8);$('arrR').classList.toggle('off',c.scrollLeft+c.clientWidth>=c.scrollWidth-8)}
 function scrollCards(d){const c=$('selCards');c.scrollBy({left:d*c.clientWidth*.8,behavior:'smooth'})}
 function selFig(id){if(!pick1){pick1=id;if(TOUR)return tourGo();renderSel()}else{pick2=id;showMapSel()}}
-function showMapSel(){$('mapCards').innerHTML=MAPS.map(m=>`<div class="card mcard" onclick="pickMap('${m.id}')"><img src="${A[m.bg]}"><b>${m.name}</b><small>${m.desc}</small></div>`).join('');ovs('ovMap')}
+function showMapSel(){$('mapCards').innerHTML=MAPS.filter(m=>m.id!=='xo').map(m=>`<div class="card mcard" onclick="pickMap('${m.id}')"><img src="${A[m.bg]}"><b>${m.name}</b><small>${m.desc}</small></div>`).join('');ovs('ovMap')}
 function pickMap(id){setMap(id);setMusic(MAP.id);showIntro()}
 function showIntro(){
  const a=byId(pick1),b=byId(pick2);
