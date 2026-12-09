@@ -395,7 +395,7 @@ function finish(winners, share, why){
  quip.sort((a,b)=>b.w-a.w).slice(0, Math.random()<.5?1:2).forEach((q,i)=>setTimeout(()=>say(pick(q.t),q.s.id,4200),1300+i*1500));
  const names = winners.map(x=> x===vod?'Ihr':(x===bank?(hasSel?'Selinde':'Die Bank'):x.name));
  if(!winners.length) banner('Alle überkauft', `Der Topf (${pot}) bleibt liegen`);
- else if(won) banner(why==='feuer'?'Feuer!':(solo?'Topf gewonnen':'Topf geteilt'), `+${share} Dukaten`);
+ else if(won) banner(why==='feuer'?'Feuer!':(solo?'Topf gewonnen':'Topf geteilt'), `Ihr erhaltet ${share} (Gewinn ${share-vod.bet>=0?'+':'−'}${Math.abs(share-vod.bet)})`);
  else banner(bust?'Überkauft':`${names.join(' & ')} ${names.length>1?'teilen':'nimmt'} den Topf`, `−${vod.bet} Dukaten`);
  busy=false; updPot();
  if(vod.purse < BETS[0]){ phase='over'; setButtons(); setTimeout(()=>{ say(L.broke); endScreen(true); }, 1800); return; }
