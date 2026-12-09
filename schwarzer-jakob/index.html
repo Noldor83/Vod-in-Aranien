@@ -409,28 +409,34 @@ function endScreen(broke){
  phase='over'; setButtons(); saved=false;
  $('endTitle').textContent = broke?'Pleite':'Ihr steht auf';
  $('endText').textContent = broke ? L.broke : `Ihr verlasst den Tisch mit ${vod.purse} Dukaten. „${vod.purse>START?L.leaveRich:L.leavePoor}“`;
- $('saveBox').style.display = (!broke && vod.purse>0)?'':'none'; $('saveMsg').textContent='';
+ $('saveBox').style.display = (!broke && vod.purse>0)?'':'none'; $('saveMsg').textContent=''; $('save').disabled=false; $('name').disabled=false;
  try{ $('name').value = localStorage.getItem('sjName')||''; }catch(e){}
  $('end').classList.add('on');
+}
+let lastSaved=null;
+async function fetchTop(lim){
+ const r=await fetch(FB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:lim}})});
+ if(!r.ok) throw 0; return (await r.json()).filter(x=>x.document).map(x=>({n:x.document.fields.n.stringValue, s:+x.document.fields.s.integerValue, t:+((x.document.fields.t||{}).integerValue||0)}));
 }
 async function save(){
  if(saved) return; const n=$('name').value.trim().slice(0,16); if(!n){ $('saveMsg').textContent='Bitte einen Namen eingeben.'; return; }
  try{ localStorage.setItem('sjName',n); }catch(e){}
- $('save').disabled=true; $('saveMsg').textContent='Trage ein …';
- const body={fields:{n:{stringValue:n},s:{integerValue:String(vod.purse)},t:{integerValue:String(Date.now())}}};
+ saved=true; $('save').disabled=true; $('name').disabled=true; $('saveMsg').textContent='Trage ein …';
+ const t=Date.now(), body={fields:{n:{stringValue:n},s:{integerValue:String(vod.purse)},t:{integerValue:String(t)}}};
  try{ const r=await fetch(FB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok) throw 0; saved=true; $('saveMsg').textContent='Eingetragen. Selinde merkt sich Euren Namen.'; }
- catch(e){ $('saveMsg').textContent='Die Bestenliste ist hier nicht erreichbar (funktioniert in der GitHub-Version).'; }
- $('save').disabled=false;
+  if(!r.ok) throw 0;
+  lastSaved={n,t}; let txt='✓ Eingetragen. Selinde merkt sich Euren Namen.';
+  try{ const L=await fetchTop(100); const i=L.findIndex(x=>x.t===t&&x.n===n);
+   txt = i>=0 ? `✓ Eingetragen – Ihr steht auf Platz ${i+1}.` : '✓ Eingetragen – knapp außerhalb der besten 100.'; }catch(e){}
+  $('saveBox').style.display='none'; $('saveMsg').innerHTML=''; const b=document.createElement('b'); b.textContent=txt; b.style.fontSize='20px'; b.style.color='#2f5d2a'; $('saveMsg').append(b);
+ }catch(e){ saved=false; $('save').disabled=false; $('name').disabled=false; $('saveMsg').textContent='Eintragen hat nicht geklappt. Bitte noch einmal versuchen (in der claude.ai-Vorschau geht es nie, nur in der GitHub-Version).'; }
 }
 async function showBoard(){
  const ol=$('boardList'); ol.innerHTML='<li>Lade …</li>'; $('boardNote').textContent=''; $('board').classList.add('on');
- try{ const r=await fetch(FB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:10}})});
-  if(!r.ok) throw 0; const d=(await r.json()).filter(x=>x.document);
-  ol.innerHTML=''; if(!d.length) ol.innerHTML='<li>Noch niemand eingetragen.</li>';
-  for(const x of d){ const li=document.createElement('li'), sp=document.createElement('span');
-   li.textContent=x.document.fields.n.stringValue; sp.textContent=x.document.fields.s.integerValue; li.append(sp); ol.append(li); } }
+ try{ const d=await fetchTop(10); ol.innerHTML=''; if(!d.length) ol.innerHTML='<li>Noch niemand eingetragen.</li>';
+  for(const x of d){ const li=document.createElement('li'), sp=document.createElement('span'); li.textContent=x.n; sp.textContent=x.s; li.append(sp);
+   if(lastSaved && x.t===lastSaved.t && x.n===lastSaved.n){ li.style.fontWeight='700'; li.style.color='#7a1622'; } ol.append(li); } }
  catch(e){ ol.innerHTML=''; $('boardNote').textContent='Die Bestenliste ist hier nicht erreichbar (funktioniert in der GitHub-Version).'; }
 }
 function restart(){ $('end').classList.remove('on'); pot=0; vod.purse=START; vod.bet=0; streak=0; newDeck(); phase='intro'; setButtons(); $('banner').classList.remove('on'); $('bSe').classList.remove('on'); $('intro').classList.add('on'); }
