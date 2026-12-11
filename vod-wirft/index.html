@@ -481,17 +481,17 @@ function buildRow(){
  const EW=150,mid=W-2*EW,n=6;const ws=[];let rest=mid;for(let i=0;i<n;i++){const w=i<n-1?Math.round(mid/n)+RI(-14,14):rest;ws.push(w);rest-=w}
  const pat=pick(['tal','turm','turm','treppeL','treppeR','deckung','zufall']);
  let hs;
- if(pat==='tal')hs=[RI(170,250),RI(110,180),RI(60,110),RI(60,110),RI(110,180),RI(170,250)];
- else if(pat==='turm'){hs=[RI(80,200),RI(80,200),RI(80,200),RI(80,200),RI(80,200),RI(80,200)];const c=RI(2,3);hs[c]=RI(330,430);if(Math.random()<.5)hs[c===2?3:2]=RI(250,340)}
- else if(pat==='treppeL')hs=[380,320,260,200,140,90].map(h=>h+RI(-25,25));
- else if(pat==='treppeR')hs=[90,140,200,260,320,380].map(h=>h+RI(-25,25));
- else if(pat==='deckung'){hs=[0,0,0,0,0,0].map(()=>RI(80,230));if(Math.random()<.5)hs[0]=RI(240,330);else hs[5]=RI(240,330);if(Math.random()<.4){hs[0]=RI(240,330);hs[5]=RI(240,330)}}
- else hs=[0,0,0,0,0,0].map(()=>RI(60,400));
+ if(pat==='tal')hs=[RI(190,260),RI(150,200),RI(115,150),RI(115,150),RI(150,200),RI(190,260)];
+ else if(pat==='turm'){hs=[RI(120,220),RI(120,220),RI(120,220),RI(120,220),RI(120,220),RI(120,220)];const c=RI(2,3);hs[c]=RI(330,430);if(Math.random()<.5)hs[c===2?3:2]=RI(250,340)}
+ else if(pat==='treppeL')hs=[390,330,275,220,170,130].map(h=>h+RI(-20,20));
+ else if(pat==='treppeR')hs=[130,170,220,275,330,390].map(h=>h+RI(-20,20));
+ else if(pat==='deckung'){hs=[0,0,0,0,0,0].map(()=>RI(120,230));if(Math.random()<.5)hs[0]=RI(240,330);else hs[5]=RI(240,330);if(Math.random()<.4){hs[0]=RI(240,330);hs[5]=RI(240,330)}}
+ else hs=[0,0,0,0,0,0].map(()=>RI(115,400));
  // Vielfalt: mind. ein niedriges, ein mittleres und ein hohes Gebäude, Nachbarn deutlich verschieden
  {const free=()=>{const k=[0,1,2,3,4,5].filter(i=>!fixed.has(i));return k[RI(0,k.length-1)]};const fixed=new Set();
-  const need=[[60,150,h=>h<=160],[220,320,h=>h>=210&&h<=330],[370,440,h=>h>=360]];
+  const need=[[115,155,h=>h<=165],[220,320,h=>h>=210&&h<=330],[370,440,h=>h>=360]];
   for(const [a,b,ok] of need){const have=hs.findIndex(ok);if(have>=0)fixed.add(have);else{const i=free();hs[i]=RI(a,b);fixed.add(i)}}
-  for(let i=1;i<6;i++){if(Math.abs(hs[i]-hs[i-1])<45&&!fixed.has(i)){const up=hs[i-1]<250;hs[i]=Math.max(60,Math.min(440,hs[i-1]+(up?1:-1)*RI(60,120)))}}}
+  for(let i=1;i<6;i++){if(Math.abs(hs[i]-hs[i-1])<45&&!fixed.has(i)){const up=hs[i-1]<250;hs[i]=Math.max(115,Math.min(440,hs[i-1]+(up?1:-1)*RI(60,120)))}}}
  S&&(S.pattern=pat);
  hs=hs.map(h=>Math.min(470,Math.round(h*(MAP.row==='xo'?1.18:MAP.podium?1.15:1.25)+(MAP.row==='tw'?25:0))));
  const xo=MAP.row==='xo',hl=xo?RI(55,72):RI(95,125),hr=xo?RI(50,70):RI(85,120),bgI=IMG[MAP.bg];
@@ -515,17 +515,17 @@ function buildCity(){if(MAP.row)return buildRow();GROUND=H;
  const EW=150,mid=W-2*EW,n=6;const ws=[];let rest=mid;for(let i=0;i<n;i++){const w=i<n-1?Math.round(mid/n)+RI(-14,14):rest;ws.push(w);rest-=w}
  const pat=pick(['tal','turm','turm','treppeL','treppeR','deckung','zufall']);
  let hs;
- if(pat==='tal')hs=[RI(170,250),RI(110,180),RI(60,110),RI(60,110),RI(110,180),RI(170,250)];
- else if(pat==='turm'){hs=[RI(80,200),RI(80,200),RI(80,200),RI(80,200),RI(80,200),RI(80,200)];const c=RI(2,3);hs[c]=RI(330,430);if(Math.random()<.5)hs[c===2?3:2]=RI(250,340)}
- else if(pat==='treppeL')hs=[380,320,260,200,140,90].map(h=>h+RI(-25,25));
- else if(pat==='treppeR')hs=[90,140,200,260,320,380].map(h=>h+RI(-25,25));
- else if(pat==='deckung'){hs=[0,0,0,0,0,0].map(()=>RI(80,230));if(Math.random()<.5)hs[0]=RI(240,330);else hs[5]=RI(240,330);if(Math.random()<.4){hs[0]=RI(240,330);hs[5]=RI(240,330)}}
- else hs=[0,0,0,0,0,0].map(()=>RI(60,400));
+ if(pat==='tal')hs=[RI(190,260),RI(150,200),RI(115,150),RI(115,150),RI(150,200),RI(190,260)];
+ else if(pat==='turm'){hs=[RI(120,220),RI(120,220),RI(120,220),RI(120,220),RI(120,220),RI(120,220)];const c=RI(2,3);hs[c]=RI(330,430);if(Math.random()<.5)hs[c===2?3:2]=RI(250,340)}
+ else if(pat==='treppeL')hs=[390,330,275,220,170,130].map(h=>h+RI(-20,20));
+ else if(pat==='treppeR')hs=[130,170,220,275,330,390].map(h=>h+RI(-20,20));
+ else if(pat==='deckung'){hs=[0,0,0,0,0,0].map(()=>RI(120,230));if(Math.random()<.5)hs[0]=RI(240,330);else hs[5]=RI(240,330);if(Math.random()<.4){hs[0]=RI(240,330);hs[5]=RI(240,330)}}
+ else hs=[0,0,0,0,0,0].map(()=>RI(115,400));
  // Vielfalt: mind. ein niedriges, ein mittleres und ein hohes Gebäude, Nachbarn deutlich verschieden
  {const free=()=>{const k=[0,1,2,3,4,5].filter(i=>!fixed.has(i));return k[RI(0,k.length-1)]};const fixed=new Set();
-  const need=[[60,150,h=>h<=160],[220,320,h=>h>=210&&h<=330],[370,440,h=>h>=360]];
+  const need=[[115,155,h=>h<=165],[220,320,h=>h>=210&&h<=330],[370,440,h=>h>=360]];
   for(const [a,b,ok] of need){const have=hs.findIndex(ok);if(have>=0)fixed.add(have);else{const i=free();hs[i]=RI(a,b);fixed.add(i)}}
-  for(let i=1;i<6;i++){if(Math.abs(hs[i]-hs[i-1])<45&&!fixed.has(i)){const up=hs[i-1]<250;hs[i]=Math.max(60,Math.min(440,hs[i-1]+(up?1:-1)*RI(60,120)))}}}
+  for(let i=1;i<6;i++){if(Math.abs(hs[i]-hs[i-1])<45&&!fixed.has(i)){const up=hs[i-1]<250;hs[i]=Math.max(115,Math.min(440,hs[i-1]+(up?1:-1)*RI(60,120)))}}}
  S&&(S.pattern=pat);
  const hl=RI(95,125),hr=RI(85,120);
  B.push({x:0,w:EW,h:hl,type:'empL'});let x=EW;
@@ -740,7 +740,7 @@ function bannTry(p){if(p.lastBann){p.lastBann=false;return false}if(p.throws<1||
  const want=p.weak?RI(2,3):1;
  for(let tries=0;tries<6;tries++){const idx=[];for(let i=1;i<B.length-1;i++)idx.push(i);idx.sort(()=>Math.random()-.5);const cols=[];
   for(const i of idx){if(cols.length>=want)break;const b=B[i],x0=Math.max(0,Math.round(b.x)),w=Math.min(W-x0,Math.round(b.w)),top=colTop(b),h=H-top;
-   const dir=h>300?1:h<170?-1:(Math.random()<.5?1:-1);let n=RI(55,80);if(dir<0&&h+n>470)n=470-h;if(dir>0&&h-n<70)n=h-70;if(n<25)continue;cols.push({i,x0,w,n:dir<0?n:-n,done:0})}
+   const dir=h>300?1:h<170?-1:(Math.random()<.5?1:-1);let n=RI(55,80);if(dir<0&&h+n>470)n=470-h;if(dir>0&&h-n<140)n=h-140;if(n<25)continue;cols.push({i,x0,w,n:dir<0?n:-n,done:0})}
   if(!cols.length)return false;
   const sv=cols.map(c=>tx.getImageData(c.x0,0,c.w,H));cols.forEach(c=>shiftCol(c.x0,c.w,c.n));refreshTer();const okS=solvable();cols.forEach((c,k)=>tx.putImageData(sv[k],c.x0,0));refreshTer();
   if(!okS)continue;
