@@ -76,7 +76,7 @@ td.r{text-align:right;font-weight:bold}
 <h1>Vod wirft!</h1>
 <p>Ein Wurf-Duell über den Dächern von Boronsberg</p>
 <div style="margin-top:.8em">
-<button class="btn" onclick="TOUR=null;showSelect(false)">1 Spieler</button><button class="btn" onclick="TOUR=null;showSelect(true)">2 Spieler</button><button class="btn" onclick="showTourSel()">Turnier</button><br>
+<button class="btn" onclick="TOUR=null;showSelect(false)">1 Spieler</button><button class="btn" onclick="TOUR=null;showSelect(true)">2 Spieler</button><button class="btn" onclick="showTourSel()">Queste</button><br>
 <button class="btn alt" onclick="showRules()">Regelwerk</button>
 <button class="btn alt" onclick="showBoard()">Bestenliste</button>
 <button class="btn alt" onclick="goFull()">Vollbild</button><br>
@@ -93,7 +93,7 @@ td.r{text-align:right;font-weight:bold}
 </div></div>
 
 <div class="ov" id="ovTour"><div class="panel">
-<h2 style="margin-bottom:.1em">Welches Turnier?</h2>
+<h2 style="margin-bottom:.1em">Welche Saga?</h2>
 <div id="tourLock" style="display:none;margin:.2em auto;padding:.3em .8em;background:#5a1414;color:#f6ead0;border-radius:8px;font-size:.95em;max-width:90%"></div>
 <div class="cards" id="tourCards"></div>
 <button class="btn alt" onclick="toStart()">Zurück</button>
@@ -123,9 +123,9 @@ td.r{text-align:right;font-weight:bold}
 <li><b>Duell:</b> Abwechselnd ein Wurf. Der <b>erste Treffer</b> entscheidet.</li>
 <li><b>Vorsicht:</b> Wer sich selbst trifft, schenkt dem Gegner den Punkt.</li>
 <li><b>Figuren:</b> Jede Figur hat einen Vorteil und einen Nachteil.</li>
-<li><b>Schauplätze:</b> Boronsberg, Aranien, Maraskan, Niederhöllen und Thorwal (Sturm, Wind 3–10). Wer Turnier 2 gewinnt, schaltet Xorlosch, Gareth, Fasar und das Eis frei. Ballon, Möwen, Tauben, Teppich und Lore sind nur Deko – Würfe fliegen hindurch.</li>
-<li><b>Turnier:</b> Vier Gegner nacheinander – Phileasson in Thorwal, Donation in Aranien, Haffax in Maraskan, Borbarad in den Niederhöllen (zwei Treffer nötig). Bei einer Niederlage beginnt die Stufe neu. Besiegte Turnier-Gegner sind danach als Gegner wählbar, nach dem ganzen Turnier auch als Spielfigur.</li>
-<li><b>Turnier 2</b> (nach dem Sieg in Turnier 1): Albrax in Xorlosch, Thomeg Atherion in Fasar, Pardona im ewigen Eis und Rohal der Weise in Gareth – er braucht zwei Treffer und lässt mit seiner Bannmauer Gebäude wachsen und schrumpfen, nach dem ersten Treffer gleich mehrere.</li>
+<li><b>Schauplätze:</b> Boronsberg, Aranien, Maraskan, Niederhöllen und Thorwal (Sturm, Wind 3–10). Wer Saga II meistert, schaltet Xorlosch, Gareth, Fasar und das Eis frei. Ballon, Möwen, Tauben, Teppich und Lore sind nur Deko – Würfe fliegen hindurch.</li>
+<li><b>Queste – Saga I:</b> Vier Gegner nacheinander – Phileasson in Thorwal, Donation in Aranien, Haffax in Maraskan, Borbarad in den Niederhöllen (zwei Treffer nötig). Bei einer Niederlage beginnt die Stufe neu. Besiegte Gegner der Saga sind danach als Gegner wählbar, nach der ganzen Saga auch als Spielfigur.</li>
+<li><b>Saga II</b> (nach Saga I): Albrax in Xorlosch, Thomeg Atherion in Fasar, Pardona im ewigen Eis und Rohal der Weise in Gareth – er braucht zwei Treffer und lässt mit seiner Bannmauer Gebäude wachsen und schrumpfen, nach dem ersten Treffer gleich mehrere.</li>
 <li><b>2 Spieler:</b> Beide spielen an einem Handy und reichen es nach jedem Wurf weiter. Keine Punkte, keine Bestenliste – nur Ruhm.</li>
 <li><b>Punkte (nur bei Sieg):</b> 1000 − 50 je eigenem Wurf, mal Stärke des Gegners.</li>
 </ul>
@@ -134,7 +134,7 @@ td.r{text-align:right;font-weight:bold}
 
 <div class="ov" id="ovBoard"><div class="panel">
 <h2>Bestenliste</h2>
-<div class="tabs"><button class="tab on" id="tabD" onclick="showBoard('d')">Duell</button><button class="tab" id="tabT" onclick="showBoard('t')">Turnier 1</button><button class="tab" id="tabT2" onclick="showBoard('t2')">Turnier 2</button></div>
+<div class="tabs"><button class="tab on" id="tabD" onclick="showBoard('d')">Duell</button><button class="tab" id="tabT" onclick="showBoard('t')">Saga I</button><button class="tab" id="tabT2" onclick="showBoard('t2')">Saga II</button></div>
 <div id="boardBody">Lade …</div>
 <button class="btn alt" onclick="closeBoard()">Zurück</button>
 </div></div>
@@ -301,7 +301,7 @@ const BOSS={id:'donation',name:'Donation',full:'Donation, der Belkelel-Magus',bo
 
 const NPC=[
  {id:'phileasson',name:'Phileasson',full:'Phileasson Foggwulf',npc:true,map:'tw',baseDir:1,scale:.5,poses:{stand:'phileasson0',throw:'phileasson1',hit:'phileasson2',win:'phileasson3',eat:'phileasson0'},
-  proj:'harpune',geschoss:'Harpune',vorteil:'Sturmerprobt: der Wind wirkt nur halb',nachteil:'Turnier-Gegner, Stufe 1',
+  proj:'harpune',geschoss:'Harpune',vorteil:'Sturmerprobt: der Wind wirkt nur halb',nachteil:'Saga-Gegner, Stufe 1',
   hitR:1,windF:.5,strength:3,cpu:{err:.09,learn:.4,noise:.017,wind:.92,eat:0},
   lines:{announce:['Bei Swafnir, das wird ein Wurf!','Haltet den Kurs!','Ich habe gegen Stürme geworfen, die waren stärker als du.'],
    hit:{_:['Volltreffer! Darauf eine Runde Premer Feuer!','Wie ein Wal an der Harpune!']},
@@ -310,7 +310,7 @@ const NPC=[
    gotHit:{_:['Ha! Ein ehrlicher Treffer!','Bei Swafnir, du hast Kraft im Arm!']},
    self:['Das … bleibt unter uns, ja?'],win:['Auf die Otta! Auf Thorwal!']}},
  {id:'haffax',name:'Haffax',full:'Helme Haffax',npc:true,map:'ma',baseDir:1,scale:.483,poses:{stand:'haffax0',throw:'haffax1',hit:'haffax2',win:'haffax3',eat:'haffax0'},
-  proj:'brand',geschoss:'Brandtopf',vorteil:'Täuschung: deine Zielhilfe ist nur halb so lang',nachteil:'Turnier-Gegner, Stufe 2',
+  proj:'brand',geschoss:'Brandtopf',vorteil:'Täuschung: deine Zielhilfe ist nur halb so lang',nachteil:'Saga-Gegner, Stufe 2',
   hitR:1.1,windF:1,strength:4,cpu:{err:.07,learn:.36,noise:.013,wind:.95,eat:0},
   lines:{announce:['Ein Feldherr wirft nicht – er entscheidet.','Alles nach Plan.','Du bist nur ein Bauer auf meinem Brett.'],
    hit:{_:['Taktik schlägt Mut.','Wie berechnet.']},
@@ -370,24 +370,24 @@ const NPC=[
 let UNL=[];try{UNL=JSON.parse(localStorage.getItem('vw_unl')||'[]')}catch(e){}
 function unlock(id){if(!UNL.includes(id)){UNL.push(id);try{localStorage.setItem('vw_unl',JSON.stringify(UNL))}catch(e){}return true}return false}
 let TOUR=null;
-const TOURTXT=['Turnier, Stufe 1 von 3: Phileasson Foggwulf, der berühmteste Kapitän Thorwals, erwartet dich im Hafen. Er hat noch nie ein Wurfduell verloren – sagt er.',
- 'Turnier, Stufe 2 von 3: Helme Haffax, der Verräter-Marschall, hat sich in Maraskan verschanzt. Vertraue keiner Zielhilfe.',
- 'Turnier, Finale: Borbarad, der Dämonenmeister, erwartet dich in den Niederhöllen. Er fällt erst nach zwei Treffern – und er bleibt selten lange an einem Ort.'];
+const TOURTXT=['Saga I, Stufe 1 von 3: Phileasson Foggwulf, der berühmteste Kapitän Thorwals, erwartet dich im Hafen. Er hat noch nie ein Wurfduell verloren – sagt er.',
+ 'Saga I, Stufe 2 von 3: Helme Haffax, der Verräter-Marschall, hat sich in Maraskan verschanzt. Vertraue keiner Zielhilfe.',
+ 'Saga I, Finale: Borbarad, der Dämonenmeister, erwartet dich in den Niederhöllen. Er fällt erst nach zwei Treffern – und er bleibt selten lange an einem Ort.'];
 const TSEQ=['phileasson','donation','haffax','borbarad'],TSEQ2=['albrax','thomeg','pardona','rohal'],TMAP={phileasson:'tw',donation:'ar',haffax:'ma',borbarad:'nh',albrax:'xo',thomeg:'fa',pardona:'ei',rohal:'ga'},TPORT={phileasson:'port0',haffax:'port1',borbarad:'port2',donation:'port3',albrax:'port4',thomeg:'port5',pardona:'port6',rohal:'port7'};
-const TOURTXT2=['Zweites Turnier, Stufe 1 von 4: Albrax, Sohn des Agam, Hochkönig aller Zwergenvölker, erwartet dich in Xorlosch. Einst führte er die gefürchteten Kor-Knaben – heute führt er den Hammer. Und der trifft.',
- 'Zweites Turnier, Stufe 2 von 4: Über den Dächern von Fasar schwebt Thomeg Atherion auf seinem Teppich. Er hält sich für den größten Magier Aventuriens – und lässt es jeden spüren.',
- 'Zweites Turnier, Stufe 3 von 4: Im ewigen Eis wartet Pardona, die Unsterbliche. Ihre Splitter sind so kalt wie ihr Herz – und sie hat alle Zeit der Welt.',
- 'Zweites Turnier, Finale: Rohal der Weise empfängt dich in Gareth. Er hält das Werfen für plump – und lässt die Mauern der Stadt nach seinem Willen wachsen und schrumpfen.'];
+const TOURTXT2=['Saga II, Stufe 1 von 4: Albrax, Sohn des Agam, Hochkönig aller Zwergenvölker, erwartet dich in Xorlosch. Einst führte er die gefürchteten Kor-Knaben – heute führt er den Hammer. Und der trifft.',
+ 'Saga II, Stufe 2 von 4: Über den Dächern von Fasar schwebt Thomeg Atherion auf seinem Teppich. Er hält sich für den größten Magier Aventuriens – und lässt es jeden spüren.',
+ 'Saga II, Stufe 3 von 4: Im ewigen Eis wartet Pardona, die Unsterbliche. Ihre Splitter sind so kalt wie ihr Herz – und sie hat alle Zeit der Welt.',
+ 'Saga II, Finale: Rohal der Weise empfängt dich in Gareth. Er hält das Werfen für plump – und lässt die Mauern der Stadt nach seinem Willen wachsen und schrumpfen.'];
 function tseq(n){return (n||(TOUR&&TOUR.n))===2?TSEQ2:TSEQ}
 const TOURINFO={
- phileasson:{title:'Legendärer Kapitän aus Thorwal',text:'Phileasson Foggwulf hat die halbe Welt umsegelt und jede Wette gewonnen, die man in Thorwal abschließen kann. Er lacht über Stürme – und über jeden, der den Wind nicht lesen kann.',tip:'Tipp: Der Wind bremst ihn kaum. Dich schon.',stage:'Stufe 1 von 4'},
- donation:{title:'Der Belkelel-Magus',text:'Donation dient Belkelel, der Herrin der Lust und des Verrats. Niemand kennt sein wahres Gesicht – denn er trägt am liebsten das seines Gegners.',tip:'Tipp: Achte darauf, wessen Gestalt er gerade annimmt. Er kämpft mit ihren Stärken – und ihren Schwächen.',stage:'Stufe 2 von 4'},
- haffax:{title:'Der Verräter-Marschall',text:'Einst war Helme Haffax der gefürchtetste Feldherr des Reiches. Dann verriet er alles, wofür er gekämpft hatte, und machte Maraskan zu seiner Festung. Er denkt drei Züge voraus und lässt dich nur die Hälfte sehen.',tip:'Tipp: Traue deiner Zielhilfe nicht.',stage:'Stufe 3 von 4'},
- albrax:{title:'Hochkönig aller Zwergenvölker',text:'Albrax, Sohn des Agam, führte einst die gefürchteten Kor-Knaben. Heute ist er Hochkönig aller Zwergenvölker – und noch immer der Erste, der zum Hammer greift.',tip:'Tipp: Albrax ist klein – ein schwer zu treffendes Ziel. Ziel lieber etwas tiefer.',stage:'Turnier 2 · Stufe 1 von 4'},
- thomeg:{title:'Erzmagier aus Fasar',text:'Thomeg Atherion hält sich für den größten Magier Aventuriens. Er schwebt auf seinem Teppich über den Dächern von Fasar und blickt auf alle herab – im wörtlichen Sinn.',tip:'Tipp: Er schwebt über seinem Dach – ziel ein Stück höher als gewohnt.',stage:'Turnier 2 · Stufe 2 von 4'},
- pardona:{title:'Die Unsterbliche',text:'Pardona ist älter als jedes Königreich und kälter als das ewige Eis, in dem sie haust. Sie verachtet alles Sterbliche – fast alles.',tip:'Tipp: Ihre Gestalt ist schlank – nur ein genauer Wurf trifft.',stage:'Turnier 2 · Stufe 3 von 4'},
- rohal:{title:'Der Weise',text:'Rohal der Weise hält das Werfen für ein plumpes Mittel. Er verändert lieber die Welt – zum Beispiel die Mauern von Gareth, wann immer es ihm gefällt.',tip:'Tipp: Rohal braucht zwei Treffer. Achte auf die Bannmauer – nach dem ersten Treffer verändert er gleich mehrere Gebäude.',stage:'Turnier 2 · Finale'},
- borbarad:{title:'Der Dämonenmeister',text:'Er war tot. Er kam zurück. Borbarad will die Welt in die Niederhöllen ziehen – und du bist das Letzte, was ihm noch im Weg steht.',tip:'Tipp: Zweimal musst du ihn treffen. Jetzt ist es an dir, ihn aufzuhalten.',stage:'Finale'}};
+ phileasson:{title:'Legendärer Kapitän aus Thorwal',text:'Phileasson Foggwulf hat die halbe Welt umsegelt und jede Wette gewonnen, die man in Thorwal abschließen kann. Er lacht über Stürme – und über jeden, der den Wind nicht lesen kann.',tip:'Tipp: Der Wind bremst ihn kaum. Dich schon.',stage:'Saga I · Stufe 1 von 4'},
+ donation:{title:'Der Belkelel-Magus',text:'Donation dient Belkelel, der Herrin der Lust und des Verrats. Niemand kennt sein wahres Gesicht – denn er trägt am liebsten das seines Gegners.',tip:'Tipp: Achte darauf, wessen Gestalt er gerade annimmt. Er kämpft mit ihren Stärken – und ihren Schwächen.',stage:'Saga I · Stufe 2 von 4'},
+ haffax:{title:'Der Verräter-Marschall',text:'Einst war Helme Haffax der gefürchtetste Feldherr des Reiches. Dann verriet er alles, wofür er gekämpft hatte, und machte Maraskan zu seiner Festung. Er denkt drei Züge voraus und lässt dich nur die Hälfte sehen.',tip:'Tipp: Traue deiner Zielhilfe nicht.',stage:'Saga I · Stufe 3 von 4'},
+ albrax:{title:'Hochkönig aller Zwergenvölker',text:'Albrax, Sohn des Agam, führte einst die gefürchteten Kor-Knaben. Heute ist er Hochkönig aller Zwergenvölker – und noch immer der Erste, der zum Hammer greift.',tip:'Tipp: Albrax ist klein – ein schwer zu treffendes Ziel. Ziel lieber etwas tiefer.',stage:'Saga II · Stufe 1 von 4'},
+ thomeg:{title:'Erzmagier aus Fasar',text:'Thomeg Atherion hält sich für den größten Magier Aventuriens. Er schwebt auf seinem Teppich über den Dächern von Fasar und blickt auf alle herab – im wörtlichen Sinn.',tip:'Tipp: Er schwebt über seinem Dach – ziel ein Stück höher als gewohnt.',stage:'Saga II · Stufe 2 von 4'},
+ pardona:{title:'Die Unsterbliche',text:'Pardona ist älter als jedes Königreich und kälter als das ewige Eis, in dem sie haust. Sie verachtet alles Sterbliche – fast alles.',tip:'Tipp: Ihre Gestalt ist schlank – nur ein genauer Wurf trifft.',stage:'Saga II · Stufe 3 von 4'},
+ rohal:{title:'Der Weise',text:'Rohal der Weise hält das Werfen für ein plumpes Mittel. Er verändert lieber die Welt – zum Beispiel die Mauern von Gareth, wann immer es ihm gefällt.',tip:'Tipp: Rohal braucht zwei Treffer. Achte auf die Bannmauer – nach dem ersten Treffer verändert er gleich mehrere Gebäude.',stage:'Saga II · Finale'},
+ borbarad:{title:'Der Dämonenmeister',text:'Er war tot. Er kam zurück. Borbarad will die Welt in die Niederhöllen ziehen – und du bist das Letzte, was ihm noch im Weg steht.',tip:'Tipp: Zweimal musst du ihn treffen. Jetzt ist es an dir, ihn aufzuhalten.',stage:'Saga I · Finale'}};
 let twT=null;
 function tourPresent(){const st=TOUR.stage,id=tseq()[st],n=byId(id),I=TOURINFO[id];$('tourBox').style.display='';$('introTxt').style.display='none';$('nameBox').style.display='none';$('ovIntro').querySelector('.panel').style.maxWidth='82%';
  $('tStage').textContent=I.stage;const im=$('tPort');im.src=A[TPORT[id]];im.style.animation='none';void im.offsetWidth;im.style.animation='';
@@ -397,15 +397,15 @@ function tourPresent(){const st=TOUR.stage,id=tseq()[st],n=byId(id),I=TOURINFO[i
  $('tourBox').onclick=()=>{clearInterval(twT);a.textContent=full;b.textContent=tip}}
 function startTour(n){TOUR={stage:0,n:n||1};showSelect(false)}
 function showTourSel(){const ok=UNL.includes('borbarad');$('tourLock').style.display='none';
- const c=(n,port,title,who,lock)=>lock?`<div class="card mcard locked" onclick="tourLockHint()"><img src="${A[port]}" style="filter:brightness(0) opacity(.45)"><b>${title}</b><small>🔒 Erst Turnier 1 gewinnen</small></div>`:`<div class="card mcard" onclick="startTour(${n})"><img src="${A[port]}"><b>${title}</b><small>${who}</small></div>`;
- $('tourCards').innerHTML=c(1,'port2','Turnier 1','Phileasson · Donation · Haffax · Borbarad')+c(2,'port7','Turnier 2','Albrax · Thomeg · Pardona · Rohal',!ok);goFull();startMusic();ovs('ovTour')}
-function tourLockHint(){const m=$('tourLock');m.textContent='🔒 Turnier 2 öffnet sich, sobald du Turnier 1 gewonnen hast (Borbarad besiegen).';m.style.display=''}
+ const c=(n,port,title,who,lock)=>lock?`<div class="card mcard locked" onclick="tourLockHint()"><img src="${A[port]}" style="filter:brightness(0) opacity(.45)"><b>${title}</b><small>🔒 Erst Saga I meistern</small></div>`:`<div class="card mcard" onclick="startTour(${n})"><img src="${A[port]}"><b>${title}</b><small>${who}</small></div>`;
+ $('tourCards').innerHTML=c(1,'port2','Saga I','Phileasson · Donation · Haffax · Borbarad')+c(2,'port7','Saga II','Albrax · Thomeg · Pardona · Rohal',!ok);goFull();startMusic();ovs('ovTour')}
+function tourLockHint(){const m=$('tourLock');m.textContent='🔒 Saga II öffnet sich, sobald du Saga I gemeistert hast (Borbarad besiegen).';m.style.display=''}
 function tourGo(){const id=tseq()[TOUR.stage];pick2=id;setMap(TMAP[id]);setMusic(MAP.id);showIntro()}
 function tourNext(){if(TOUR&&TOUR.stage<3){TOUR.stage++;tourGo()}}
 function teleport(p){gpuff(p);const c=[];for(let i=3;i<B.length;i++)if(i!==p.at)c.push(i);p.at=pick(c);p.mem={};gpuff(p);SFX.fwoosh()}
 function gpuff(p){const o=posOf(p);for(let i=0;i<30;i++){const a=R(0,6.28),v=R(40,200);S.parts.push({x:o.x+R(-20,20),y:o.y-R(20,140),vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:R(.5,1.1),c:pick(['#6dff7a','#2fbf4a','#bfffc4','#1a6a2a']),s:R(4,10)})}}
 const byId=id=>id==='donation'?BOSS:FIG.find(f=>f.id===id)||NPC.find(f=>f.id===id);
-const PVC={};function pv(id){const f=byId(id);if(!(f.npc||f.boss))return f;if(PVC[id])return PVC[id];const d=id==='donation';return PVC[id]=Object.assign({},f,{pv:true,hits:0,tele:false,bann:false,stars:null,windF:f.tour===2?f.windF:1,stars:null,projs:d?['krug','keule','feuer','beil']:f.projs,geschoss:d?'Wechselt bei jedem Wurf':f.geschoss,vorteil:'Freigespielt: eigenes Aussehen und Geschoss',nachteil:'Als Spielfigur ohne Turnier-Vorteile'})}
+const PVC={};function pv(id){const f=byId(id);if(!(f.npc||f.boss))return f;if(PVC[id])return PVC[id];const d=id==='donation';return PVC[id]=Object.assign({},f,{pv:true,hits:0,tele:false,bann:false,stars:null,windF:f.tour===2?f.windF:1,stars:null,projs:d?['krug','keule','feuer','beil']:f.projs,geschoss:d?'Wechselt bei jedem Wurf':f.geschoss,vorteil:'Freigespielt: eigenes Aussehen und Geschoss',nachteil:'Als Spielfigur ohne Saga-Vorteile'})}
 function allFree(){return UNL.includes('borbarad')&&!TOUR}
 function allFree2(){return UNL.includes('rohal')&&!TOUR}
 const LOCKMAPS=['xo','ga','fa','ei'];function mapsFree(){return UNL.includes('rohal')}
@@ -1072,16 +1072,16 @@ function quitApp(){try{stopMusic()}catch(e){}try{if(document.fullscreenElement)d
 function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
 function showSelect(m){mode2=!!m;goFull();startMusic();pick1=null;renderSel()}
 function renderSel(){
- const step2=!!pick1;$('selTitle').textContent=TOUR?'Turnier: Wähle deine Figur':mode2?(step2?'Spieler 2: Wähle deine Figur':'Spieler 1: Wähle deine Figur'):(step2?'Wähle deinen Gegner':'Wähle deine Figur');
+ const step2=!!pick1;$('selTitle').textContent=TOUR?'Queste: Wähle deine Figur':mode2?(step2?'Spieler 2: Wähle deine Figur':'Spieler 1: Wähle deine Figur'):(step2?'Wähle deinen Gegner':'Wähle deine Figur');
  const opp=step2&&!mode2,list=FIG.concat(opp?TSEQ.concat(TSEQ2).map(byId):TOUR?[]:(allFree()?TSEQ.map(pv):TSEQ.map(id=>Object.assign({},byId(id),{lockP:1}))).concat(allFree2()?TSEQ2.map(pv):TSEQ2.map(id=>Object.assign({},byId(id),{lockP:2})))).filter(f=>!step2||f.id!==pick1);
- $('selCards').innerHTML=list.map(f=>f.lockP||(f.npc||f.boss)&&!UNL.includes(f.id)?`<div class="card locked" onclick="lockHint('${f.id}',${f.lockP||0})"><img src="${A[f.poses.stand]}" style="filter:brightness(0) opacity(.4)"><b>???</b><small style="text-align:center">🔒 Gesperrt<br>${f.lockP?(f.lockP===2?'Turnier 2 abschließen':'Turnier abschließen'):(f.tour===2?'In Turnier 2 freispielen':'Im Turnier freispielen')}</small></div>`:`<div class="card" onclick="selFig('${f.id}')"><img src="${A[f.poses.stand]}"><b>${f.name}</b><small><b style="font-size:1em">Geschoss:</b> ${f.geschoss}<br>➕ ${f.vorteil}<br>➖ ${f.nachteil}${step2&&!mode2?(f.boss?'<br>Stärke: wechselt mit der Gestalt':`<br>Stärke als Gegner: <span class="stars">${f.stars||stars(f.strength)}</span>`):''}</small></div>`).join('');
+ $('selCards').innerHTML=list.map(f=>f.lockP||(f.npc||f.boss)&&!UNL.includes(f.id)?`<div class="card locked" onclick="lockHint('${f.id}',${f.lockP||0})"><img src="${A[f.poses.stand]}" style="filter:brightness(0) opacity(.4)"><b>???</b><small style="text-align:center">🔒 Gesperrt<br>${f.lockP?(f.lockP===2?'Saga II meistern':'Saga I meistern'):(f.tour===2?'In Saga II freispielen':'In Saga I freispielen')}</small></div>`:`<div class="card" onclick="selFig('${f.id}')"><img src="${A[f.poses.stand]}"><b>${f.name}</b><small><b style="font-size:1em">Geschoss:</b> ${f.geschoss}<br>➕ ${f.vorteil}<br>➖ ${f.nachteil}${step2&&!mode2?(f.boss?'<br>Stärke: wechselt mit der Gestalt':`<br>Stärke als Gegner: <span class="stars">${f.stars||stars(f.strength)}</span>`):''}</small></div>`).join('');
  ovs('ovSel');const c=$('selCards');c.scrollLeft=0;c.onscroll=updArr;setTimeout(updArr,50)}
-let lockT=null;function lockHint(id,pl){const t2=TSEQ2.includes(id),st=tseq(t2?2:1).indexOf(id)+1,m=$('lockMsg');m.textContent=pl?(pl===2?'🔒 Gesperrt – gewinne Turnier 2 (Rohal besiegen), dann sind Albrax, Thomeg, Pardona und Rohal als Spielfigur wählbar.':'🔒 Gesperrt – gewinne das ganze Turnier (Borbarad besiegen), dann sind alle Turniergegner als Spielfigur wählbar.'):`🔒 Gesperrt – besiege diesen Gegner in Turnier ${t2?2:1} (${st===4?'Finale':'Stufe '+st}), um ihn freizuspielen.`;m.style.display='';clearTimeout(lockT);lockT=setTimeout(()=>m.style.display='none',3500)}
+let lockT=null;function lockHint(id,pl){const t2=TSEQ2.includes(id),st=tseq(t2?2:1).indexOf(id)+1,m=$('lockMsg');m.textContent=pl?(pl===2?'🔒 Gesperrt – meistere Saga II (Rohal besiegen), dann sind Albrax, Thomeg, Pardona und Rohal als Spielfigur wählbar.':'🔒 Gesperrt – meistere Saga I (Borbarad besiegen), dann sind alle Gegner der Saga als Spielfigur wählbar.'):`🔒 Gesperrt – besiege diesen Gegner in Saga ${t2?'II':'I'} (${st===4?'Finale':'Stufe '+st}), um ihn freizuspielen.`;m.style.display='';clearTimeout(lockT);lockT=setTimeout(()=>m.style.display='none',3500)}
 function updArr(){const c=$('selCards');$('arrL').classList.toggle('off',c.scrollLeft<8);$('arrR').classList.toggle('off',c.scrollLeft+c.clientWidth>=c.scrollWidth-8)}
 function scrollCards(d){const c=$('selCards');c.scrollBy({left:d*c.clientWidth*.8,behavior:'smooth'})}
 function selFig(id){if(!pick1){pick1=id;if(TOUR)return tourGo();renderSel()}else{pick2=id;showMapSel()}}
-function showMapSel(){$('mapLock').style.display='none';$('mapCards').innerHTML=MAPS.map(m=>LOCKMAPS.includes(m.id)&&!mapsFree()?`<div class="card mcard locked" onclick="mapLockHint()"><img src="${A[m.bg]}" style="filter:brightness(.18) grayscale(.6)"><b>???</b><small>🔒 Turnier 2 gewinnen</small></div>`:`<div class="card mcard" onclick="pickMap('${m.id}')"><img src="${A[m.bg]}"><b>${m.name}</b><small>${m.desc}</small></div>`).join('');ovs('ovMap')}
-function mapLockHint(){const m=$('mapLock');m.textContent='🔒 Neue Schauplätze – gewinne Turnier 2 (Rohal besiegen), um sie freizuschalten.';m.style.display=''}
+function showMapSel(){$('mapLock').style.display='none';$('mapCards').innerHTML=MAPS.map(m=>LOCKMAPS.includes(m.id)&&!mapsFree()?`<div class="card mcard locked" onclick="mapLockHint()"><img src="${A[m.bg]}" style="filter:brightness(.18) grayscale(.6)"><b>???</b><small>🔒 Saga II meistern</small></div>`:`<div class="card mcard" onclick="pickMap('${m.id}')"><img src="${A[m.bg]}"><b>${m.name}</b><small>${m.desc}</small></div>`).join('');ovs('ovMap')}
+function mapLockHint(){const m=$('mapLock');m.textContent='🔒 Neue Schauplätze – meistere Saga II (Rohal besiegen), um sie freizuschalten.';m.style.display=''}
 function pickMap(id){setMap(id);setMusic(MAP.id);showIntro()}
 function showIntro(){
  const a=byId(pick1),b=byId(pick2);
@@ -1186,9 +1186,9 @@ function showEnd(){
  let note='',sig='Hochachtungsvoll,<br>Sno aus Boronsberg';$('bNext').style.display='none';
  if(TOUR){const st=TOUR.stage,SQ=tseq(),n=byId(SQ[st]);
   if(won){if(unlock(n.id))note=` – ${n.name} ist jetzt als Gegner freigespielt!`;
-   if(st<3){t={phileasson:'Euer Hochwohlgeboren,<br>Phileasson Foggwulf wurde im Hafen von Thorwal besiegt. Er hat gelacht, dem Sieger auf die Schulter geklopft und eine Runde Premer Feuer ausgegeben. Ich habe abgelehnt. Das Turnier geht weiter – nach Aranien.',donation:'Euer Hochwohlgeboren,<br>Donation wurde in Aranien besiegt und hat sich in einer violetten Wolke aufgelöst. Ich habe sicherheitshalber alle Spiegel verhängt. Nächstes Ziel: Maraskan.',haffax:'Euer Hochwohlgeboren,<br>Helme Haffax ist geschlagen. Er behauptet, alles sei Teil seines Plans gewesen. Ich habe seinen Plan gesehen – er war kurz. Nächstes Ziel: die Niederhöllen. Ich bleibe hier.',albrax:'Euer Hochwohlgeboren,<br>Albrax, Sohn des Agam, wurde in Xorlosch besiegt. Er hat laut gelacht, dem Sieger ein Fass Zwergenbier geschenkt und verlangt eine Revanche – in hundert Jahren. Nächstes Ziel: Fasar.',thomeg:'Euer Hochwohlgeboren,<br>Thomeg Atherion ist von seinem Teppich gestürzt. Er behauptet, der Teppich sei schuld, und will ihn auspeitschen lassen. Nächstes Ziel: das ewige Eis. Ich packe Decken ein.',pardona:'Euer Hochwohlgeboren,<br>Pardona ist besiegt und in einem Wirbel aus Eis verschwunden. Sie hat geschworen wiederzukommen. Ich schlafe seitdem mit Licht. Nächstes Ziel: Gareth.'}[n.id];$('bNext').style.display='';$('bNext').textContent='Weiter: '+byId(SQ[st+1]).name}
+   if(st<3){t={phileasson:'Euer Hochwohlgeboren,<br>Phileasson Foggwulf wurde im Hafen von Thorwal besiegt. Er hat gelacht, dem Sieger auf die Schulter geklopft und eine Runde Premer Feuer ausgegeben. Ich habe abgelehnt. Die Saga geht weiter – nach Aranien.',donation:'Euer Hochwohlgeboren,<br>Donation wurde in Aranien besiegt und hat sich in einer violetten Wolke aufgelöst. Ich habe sicherheitshalber alle Spiegel verhängt. Nächstes Ziel: Maraskan.',haffax:'Euer Hochwohlgeboren,<br>Helme Haffax ist geschlagen. Er behauptet, alles sei Teil seines Plans gewesen. Ich habe seinen Plan gesehen – er war kurz. Nächstes Ziel: die Niederhöllen. Ich bleibe hier.',albrax:'Euer Hochwohlgeboren,<br>Albrax, Sohn des Agam, wurde in Xorlosch besiegt. Er hat laut gelacht, dem Sieger ein Fass Zwergenbier geschenkt und verlangt eine Revanche – in hundert Jahren. Nächstes Ziel: Fasar.',thomeg:'Euer Hochwohlgeboren,<br>Thomeg Atherion ist von seinem Teppich gestürzt. Er behauptet, der Teppich sei schuld, und will ihn auspeitschen lassen. Nächstes Ziel: das ewige Eis. Ich packe Decken ein.',pardona:'Euer Hochwohlgeboren,<br>Pardona ist besiegt und in einem Wirbel aus Eis verschwunden. Sie hat geschworen wiederzukommen. Ich schlafe seitdem mit Licht. Nächstes Ziel: Gareth.'}[n.id];$('bNext').style.display='';$('bNext').textContent='Weiter: '+byId(SQ[st+1]).name}
    else if(TOUR.n===2){const fem=['illana','sno'].includes(P.fig.id);t=`${fem?'Meine Schülerin':'Mein Schüler'} ${P.fig.name},<br>du hast mich heute etwas gelehrt: Auch ein plumper Wurf kann von Weisheit zeugen, wenn ihm Geduld und ein klarer Blick vorausgehen. Albrax, Thomeg, Pardona – und nun auch ich. Ich verneige mich. Fortan sollst du den Titel tragen, den du dir verdient hast: <b>${fem?'Meisterwerferin':'Meisterwerfer'} Aventuriens</b>.<br><br>Und nun geh. Lies ein Buch. Bitte.`;sig='In Hochachtung,<br>Rohal der Weise';note+=' – Neue Schauplätze freigespielt: Xorlosch, Gareth, Fasar und das ewige Eis!'}
-   else if(P.fig.id==='vod'){t='Notiz an mich selbst:<br>Phileasson, Donation, Haffax, Borbarad – alle besiegt. Von mir. Wie erwartet. Ich sollte mir ein Denkmal bauen lassen. Ein großes. Mit Bierkrug.';sig='Vod von Boronsberg,<br>Turniersieger'}
+   else if(P.fig.id==='vod'){t='Notiz an mich selbst:<br>Phileasson, Donation, Haffax, Borbarad – alle besiegt. Von mir. Wie erwartet. Ich sollte mir ein Denkmal bauen lassen. Ein großes. Mit Bierkrug.';sig='Vod von Boronsberg,<br>Bezwinger Borbarads'}
    else{t=`Werte${P.fig.id==='illana'||P.fig.id==='sno'?'':'r'} ${P.fig.name},<br>Phileasson, Donation, Haffax und sogar Borbarad selbst – du hast sie alle bezwungen! Ganz Aventurien spricht von dir, und ein kleines bisschen auch von mir, denn ich habe dich schließlich entdeckt. Komm nach Boronsberg, das Bier geht auf mich. Das erste jedenfalls.`;sig='Mit hochlordlichem Gruß,<br>Vod von Boronsberg'}}
   else if(TOUR.n===2)t=['Euer Hochwohlgeboren,<br>Albrax hat gewonnen und lacht noch immer. Man hört ihn bis Boronsberg. Ich bitte um einen neuen Versuch – und um Ohrenschützer.','Euer Hochwohlgeboren,<br>Thomeg Atherion hat gewonnen und lässt sich auf seinem Teppich durch die Stadt tragen. Er verlangt, dass man ihn „Eure Erhabenheit“ nennt. Bitte versucht es noch einmal.','Euer Hochwohlgeboren,<br>Pardona hat gewonnen. Mir ist kalt. Sehr kalt. Bitte versucht es noch einmal, bevor ich festfriere.','Euer Hochwohlgeboren,<br>Rohal hat gewonnen und Euch freundlich ein Buch geschenkt: „Über das Werfen und das Denken“. Ich empfehle Kapitel eins. Und einen neuen Versuch.'][st];
   else t=['Euer Hochwohlgeboren,<br>Phileasson hat gewonnen und lädt zur Revanche ein. Er meint, beim nächsten Mal solle man auf den Wind achten.','Euer Hochwohlgeboren,<br>Donation hat gewonnen – in Eurer Gestalt, wie ich höre. Ich bitte um einen neuen Versuch, bevor er sich daran gewöhnt.','Euer Hochwohlgeboren,<br>Haffax hat gewonnen und lächelt kalt. Ich empfehle einen neuen Versuch – und mehr Vertrauen in das eigene Augenmaß.','Euer Hochwohlgeboren,<br>Borbarad hat gewonnen. Ich schreibe diesen Brief mit zitternder Hand. Bitte versucht es noch einmal. Bald.'][st];
@@ -1197,7 +1197,7 @@ function showEnd(){
  $('letterTxt').innerHTML=t;
  $('endPts').textContent=won?`${P.fig.name} gegen ${C.fig.name}: ${pts.toLocaleString('de-DE')} Punkte`:`${S.pl[0].score} : ${S.pl[1].score} – keine Punkte`;
  let canSave=won&&!TOUR;if(TOUR&&won){TOUR.pts=(TOUR.pts||0)+pts;if(TOUR.stage===3){canSave=true;lastResult={tour:true,n:TOUR.n||1,pts:TOUR.pts,fig:P.fig.id}}}
- $('saveBox').style.display=canSave?'inline-flex':'none';$('doneBox').style.display='none';$('saveMsg').textContent='';$('bSave').disabled=false;$('bSave').textContent='Eintragen';saving=false;if(note)$('endPts').textContent+=note;if(TOUR&&won&&TOUR.stage===3){$('endTitle').textContent=TOUR.n===2?'Turnier 2 gewonnen!':'Turnier gewonnen!';$('endPts').textContent+=` · Turnier gesamt: ${TOUR.pts.toLocaleString('de-DE')} Punkte`}
+ $('saveBox').style.display=canSave?'inline-flex':'none';$('doneBox').style.display='none';$('saveMsg').textContent='';$('bSave').disabled=false;$('bSave').textContent='Eintragen';saving=false;if(note)$('endPts').textContent+=note;if(TOUR&&won&&TOUR.stage===3){$('endTitle').textContent=TOUR.n===2?'Saga II gemeistert!':'Saga I gemeistert!';$('endPts').textContent+=` · Saga gesamt: ${TOUR.pts.toLocaleString('de-DE')} Punkte`}
  try{$('nameIn').value=localStorage.getItem('vw_name')||''}catch(e){}
  $('hud').classList.remove('on');ovs('ovEnd');
 }
@@ -1235,7 +1235,7 @@ async function saveScore(){
  let txt;
  try{const r=await fetch(colOf(k)+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:n},s:{integerValue:String(sc)},t:{integerValue:String(t)}}})});if(!r.ok)throw 0;
   lastSaved={k,t,n,s:sc};txt='✓ Eingetragen!';
-  try{const L=await fetchTop(k,100);const i=L.findIndex(x=>x.t===t&&x.n===n);if(i>=0){lastSaved.rank=i+1;txt=`✓ Eingetragen – Platz ${i+1}`+(k==='t'?' im Turnier':k==='t2'?' in Turnier 2':'')}}catch(e){}}
+  try{const L=await fetchTop(k,100);const i=L.findIndex(x=>x.t===t&&x.n===n);if(i>=0){lastSaved.rank=i+1;txt=`✓ Eingetragen – Platz ${i+1}`+(k==='t'?' in Saga I':k==='t2'?' in Saga II':'')}}catch(e){}}
  catch(e){const L=localList(k);L.push({n,s:sc,t});try{localStorage.setItem(lkey(k),JSON.stringify(L))}catch(_){}
   lastSaved={k,t,n,s:sc};txt='✓ Lokal gespeichert (online nicht erreichbar)'}
  saving=false;$('saveBox').style.display='none';$('doneTxt').textContent=txt;$('doneBox').style.display='inline-flex';
@@ -1247,7 +1247,7 @@ async function showBoard(k){
  if(boardKind!==k)return;
  if(!rows.length){$('boardBody').innerHTML='<p>Noch keine Einträge.</p>'+(online?'':'<p><small>Online-Bestenliste hier nicht erreichbar.</small></p>');return}
  const me=lastSaved&&lastSaved.k===k?rows.findIndex(r=>r.t===lastSaved.t&&r.n===lastSaved.n):-1;
- const row=(r,i)=>{let mid,p;if(k!=='d'){const d=decT(r.s);mid=(d.f?d.f.name:'?')+(k==='t2'?' – Turnier 2':' – Turnier');p=d.p}else{const d=dec(r.s);mid=`${d.f?d.f.name:'?'} gegen ${d.o?d.o.name:'?'}`;p=d.p}
+ const row=(r,i)=>{let mid,p;if(k!=='d'){const d=decT(r.s);mid=(d.f?d.f.name:'?')+(k==='t2'?' – Saga II':' – Saga I');p=d.p}else{const d=dec(r.s);mid=`${d.f?d.f.name:'?'} gegen ${d.o?d.o.name:'?'}`;p=d.p}
   return `<tr${i===me?' class="me"':''}><td>${i+1}.</td><td>${esc(r.n)}</td><td>${mid}</td><td class="r">${p.toLocaleString('de-DE')}</td></tr>`};
  let h=rows.slice(0,15).map(row).join('');if(me>=15)h+='<tr><td colspan="4" style="text-align:center">…</td></tr>'+row(rows[me],me);
  $('boardBody').innerHTML='<table>'+h+'</table>'+(online?'':'<p><small>Nur lokale Einträge – die gemeinsame Liste funktioniert auf GitHub.</small></p>');
