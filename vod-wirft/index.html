@@ -1630,7 +1630,7 @@ function drawBubbles(){
 }
 
 let last=performance.now();let TVM=false;try{TVM=localStorage.getItem('vw_tv')==='1'}catch(e){}
-function loop(t){if(TVM&&t-last<30){requestAnimationFrame(loop);return}const dt=Math.min(.05,(t-last)/1000);last=t;if(TVM&&S&&S.parts&&S.parts.length>110)S.parts.splice(0,S.parts.length-110);update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function loop(t){if(TVM&&!(S&&(S.proj||(S.subs&&S.subs.length)))&&t-last<30){requestAnimationFrame(loop);return}const dt=Math.min(.05,(t-last)/1000);last=t;if(TVM&&S&&S.parts&&S.parts.length>110)S.parts.splice(0,S.parts.length-110);update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 
 /* ---------- Menüs ---------- */
 const $=id=>document.getElementById(id);
