@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120c08">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Vod wirft!</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -42,7 +46,7 @@ p{margin:.4em 0;font-size:1.05em;line-height:1.35}
 .score{position:absolute;top:1.5%;font-size:1.35em;font-weight:bold;color:#fff;text-shadow:0 2px 3px #000,0 0 6px #000;padding:0 2%}
 #sL{left:0}#sR{right:0;text-align:right}
 #tourBox .tstage{font-size:.95em;letter-spacing:.2em;text-transform:uppercase;color:#7a1c1c;font-weight:bold;margin-bottom:.3em}#tourBox .trow{display:flex;gap:1.2em;align-items:center;text-align:left}#tPort{height:13em;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:tin .7s ease-out}@keyframes tin{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}#tourBox .tname{font-size:1.9em;font-weight:bold;color:#5a1414}#tourBox .ttitle{font-style:italic;color:#6b4a24;margin-bottom:.2em}#tourBox #tText{min-height:4.2em}#tourBox .ttip{font-style:italic;font-weight:bold;color:#7a1c1c;min-height:1.3em}
-#bExit{position:absolute;left:1%;top:2%;z-index:50;font-weight:bold;font-size:1.1em;color:#5a1414}#bAudio{position:absolute;left:calc(1% + 2.9em);top:2%;z-index:50}
+#bExit{position:absolute;left:1%;top:2%;z-index:50;font-weight:bold;font-size:1.1em;color:#5a1414}#bAudio{position:absolute;left:calc(1% + 2.9em);top:2%;z-index:50}#bFull{position:absolute;left:calc(1% + 5.8em);top:2%;z-index:50}#bTv{position:absolute;left:calc(1% + 8.7em);top:2%;z-index:50}#bTv.on{background:#e0b84a;border-color:#5a1414;box-shadow:0 0 10px #ffd070}:fullscreen #bFull{display:none}
 #topbtns{position:absolute;right:1%;bottom:2%;display:flex;gap:.4em;pointer-events:auto}
 .ib{width:2.4em;height:2.4em;border-radius:50%;border:2px solid #2f2210;background:rgba(239,226,196,.9);font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #letter{max-width:78%;width:78%;text-align:left;font-style:italic;display:flex;flex-direction:column;overflow:hidden;padding:1.4% 2.5%}
@@ -68,7 +72,8 @@ td.r{text-align:right;font-weight:bold}
 <div id="rot"><div>📱↻<br><br>Bitte das Handy <b>quer</b> drehen.<br><br><button class="btn" onclick="goFull()">Vollbild</button></div></div>
 <div id="wrap"><div id="stage">
 <canvas id="cv" width="1280" height="720"></canvas>
-<button class="ib" id="bExit" title="Beenden" onclick="exitBtn()">✕</button><button class="ib" id="bAudio" title="Ton an/aus">🔊</button>
+<button class="ib" id="bExit" title="Beenden" onclick="exitBtn()">✕</button><button class="ib" id="bAudio" title="Ton an/aus">🔊</button><button class="ib" id="bFull" title="Vollbild" onclick="goFull()">⛶</button><button class="ib" id="bTv" title="TV-Modus für den Fernseher" onclick="tvToggle()">📺</button>
+<div id="tvToast"></div>
 <div id="hud">
 <div id="topbtns"><button class="ib" onclick="goFull()" title="Vollbild">⛶</button></div></div>
 
@@ -121,7 +126,7 @@ td.r{text-align:right;font-weight:bold}
 <div id="tourBox" style="display:none"><div class="tstage" id="tStage"></div><div class="trow"><img id="tPort"><div class="tcol"><div class="tname" id="tName"></div><div class="ttitle" id="tTitle"></div><div class="stars" id="tStars"></div><p id="tText"></p><p class="ttip" id="tTip"></p></div></div></div>
 <p id="introTxt"></p>
 <div id="nameBox" style="display:none;margin:.2em 0 .6em"><input id="n1" maxlength="16"> gegen <input id="n2" maxlength="16"></div>
-<button class="btn" onclick="startDuel()">Zum Duell!</button>
+<button class="btn" onclick="startDuel()">Zum Duell!</button><button class="btn alt" onclick="toStart()">Hauptmenü</button>
 </div></div>
 
 <div class="ov" id="ovRules"><div class="panel rules">
@@ -494,8 +499,9 @@ function sagaPut(n,v){try{const o=sagaSv();if(v)o[n]=v;else delete o[n];localSto
 function sagaStart(n){const v=sagaSv()[n],SQ=tseq(n);if(!v||!byId(v.fig)||!SQ[v.stage]||(v.stage<=0&&!v.pts))return startTour(n);const o=byId(SQ[v.stage]),h=byId(v.fig),m=$('sagaLock');
  m.innerHTML=`<b>${['','Saga I','Saga II','Saga III'][n]} – Spielstand gefunden</b><br>${o.name} (Stufe ${v.stage+1} von ${SQ.length}) mit ${h.name} · ${(v.pts||0).toLocaleString('de-DE')} Punkte<br><button class="btn" onclick="sagaResume(${n})">Fortsetzen</button><button class="btn alt" onclick="sagaPut(${n},null);startTour(${n})">Neu beginnen</button><button class="btn alt" onclick="$('sagaLock').style.display='none'">Zurück</button>`;m.style.display=''}
 function sagaResume(n){const v=sagaSv()[n];if(!v)return startTour(n);mode2=false;pick1=v.fig;TOUR={n,stage:v.stage,pts:v.pts||0,rolled:1};$('sagaLock').style.display='none';goFull();startMusic();tourGo()}
-function tvApply(){document.body.classList.toggle('tvm',TVM);const b=$('tvBtn');if(b)b.textContent='TV-Modus: '+(TVM?'An':'Aus')}
-function tvToggle(){TVM=!TVM;try{localStorage.setItem('vw_tv',TVM?'1':'0')}catch(e){}tvApply()}
+function tvApply(){document.body.classList.toggle('tvm',TVM);const bt=$('bTv');if(bt)bt.classList.toggle('on',TVM);const b=$('tvBtn');if(b)b.textContent='TV-Modus: '+(TVM?'An':'Aus')}
+function tvToggle(){TVM=!TVM;try{localStorage.setItem('vw_tv',TVM?'1':'0')}catch(e){}tvApply();const t=$('tvToast');if(t){t.textContent='TV-Modus '+(TVM?'an – ruhigere Grafik für die Übertragung':'aus');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}}
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!document.fullscreenElement&&!(e.target&&e.target.id==='bFull'))goFull()},true);
 function sagaLockHint(){const m=$('sagaLock');m.textContent='🔒 Saga II öffnet sich, sobald du Saga I gemeistert hast (Borbarad besiegen).';m.style.display=''}
 function showTourSel(){const ok=UNL.includes('borbarad');$('tourLock').style.display='none';
  const c=(n,port,title,who,lock,sub)=>lock?`<div class="card mcard locked" onclick="tourLockHint()"><img src="${A[port]}" style="filter:brightness(0) opacity(.45)"><b>${title}</b><i class="sagaSub">${sub||''}</i><small>🔒 Erst Saga I meistern</small></div>`:`<div class="card mcard" onclick="startTour(${n})"><img src="${A[port]}"><b>${title}</b><i class="sagaSub">${sub||''}</i><small>${who}</small></div>`;
@@ -1310,6 +1316,7 @@ function rollType(html){const box=$('rTxt'),tmp=document.createElement('div');tm
  const walk=(src,dst,left)=>{for(const nd of src.childNodes){if(left.v<=0)break;if(nd.nodeType===3){const s=nd.textContent.slice(0,left.v);left.v-=s.length;dst.appendChild(document.createTextNode(s))}else{const c=nd.cloneNode(false);dst.appendChild(c);walk(nd,c,left)}}};
  setTimeout(()=>{if(!RQ||RQ.full!==html)return;rTw=setInterval(()=>{n+=2;box.innerHTML='';walk(tmp,box,{v:n});const ib=$('rIn');ib.scrollTop=ib.scrollHeight;if(n>=plain){clearInterval(rTw);RQ.typing=false}},34)},700)}
 function rollNext(){if(!RQ)return;if(RQ.typing){clearInterval(rTw);RQ.typing=false;$('rTxt').innerHTML=RQ.full;return}RQ.i++;if(RQ.i<RQ.keys.length)rollOne();else rollEnd()}
+function rollHome(){clearInterval(rTw);RQ=null;$('ovRoll').classList.remove('on');toStart()}
 function rollSkip(){if(!RQ)return;clearInterval(rTw);rollEnd()}
 function rollEnd(){const d=RQ&&RQ.done;RQ=null;$('ovRoll').classList.remove('on');if(d)d()}
 
@@ -1854,7 +1861,7 @@ window.__vw={get S(){return S},bestShot,simFull,genCity,launch,cpuTurn,solveV,fi
 #rBtns{display:flex;justify-content:space-between;align-items:center;margin-top:.6em}
 #rBtns button{font:bold clamp(12px,.9vw + .9vh,17px) Georgia;border-radius:7px;cursor:pointer;padding:.35em .9em}
 #rNext{background:#6a1010;color:#f6ead0;border:2px solid #3a0808}
-#rSkip{background:transparent;color:#6b4a24;border:1.5px solid #8a6a3a}
+#rSkip,#rHome{background:transparent;color:#6b4a24;border:1.5px solid #8a6a3a}#rBtns{gap:.4em;position:sticky;bottom:-1.6vh;background:linear-gradient(rgba(236,214,166,0),#e8cf9c 30%);padding:.5em 0 .3em;margin-bottom:-.3em}#rHome{margin-right:auto}
 .rRod{height:2.6vh;min-height:14px;border-radius:1.3vh;background:linear-gradient(180deg,#5a3410 0%,#c08a4a 35%,#7a4a1a 70%,#3a2008 100%);box-shadow:0 3px 8px rgba(0,0,0,.6);position:relative}
 .rRod:before,.rRod:after{content:'';position:absolute;top:-.6vh;width:2.2vh;min-width:12px;height:3.8vh;min-height:20px;border-radius:40%;background:radial-gradient(circle at 40% 35%,#e0b070,#6a3a10 70%)}
 .rRod:before{left:-1vh}.rRod:after{right:-1vh}
@@ -1870,8 +1877,10 @@ window.__vw={get S(){return S},bestShot,simFull,genCity,launch,cpuTurn,solveV,fi
 .sagaB.locked{cursor:default}
 #sagaLock{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;padding:.6em 1.1em;background:#5a1414;color:#f6ead0;border:2px solid #c9a46a;border-radius:10px;font-size:.95em;width:max-content;max-width:86%;box-shadow:0 8px 30px rgba(0,0,0,.6)}.mainP{position:relative}
 .optB{min-width:9em}
+#tvToast{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:60;background:rgba(40,25,10,.88);color:#f6ead0;border:1.5px solid #c9a46a;border-radius:8px;padding:.3em .9em;font-size:.9em;opacity:0;pointer-events:none;transition:opacity .3s}#tvToast.on{opacity:1}
+@media (max-height:470px){.mainP h1{font-size:2.1em;margin:0}.mainSub{margin:0 0 .3em;font-size:.85em}.sagaB img{height:3.3em}.sagaB{padding:.25em .3em .3em}.sagaRow2{margin-top:.3em}}
 body.tvm #rBg{filter:brightness(.4)!important;transition:none!important}body.tvm #rImg{transform:none!important;transition:opacity .3s!important}body.tvm .sagaB{transition:none}body.tvm #rHero{transition:opacity .3s!important;transform:none!important}
 </style>
-<div id="ovRoll"><div id="rBg"></div><div id="rImg"></div><div id="rShade"></div><img id="rHero" alt=""><div id="rScroll"><div class="rRod"></div><div id="rPaper"><div id="rIn"><h2 id="rTitle"></h2><div class="sub" id="rSub"></div><div class="orn">❦ ❦ ❦</div><div id="rTxt"></div><div id="rBtns"><button id="rSkip" onclick="rollSkip()">Überspringen</button><button id="rNext" onclick="rollNext()">Weiter ▶</button></div></div></div><div class="rRod"></div></div></div>
+<div id="ovRoll"><div id="rBg"></div><div id="rImg"></div><div id="rShade"></div><img id="rHero" alt=""><div id="rScroll"><div class="rRod"></div><div id="rPaper"><div id="rIn"><h2 id="rTitle"></h2><div class="sub" id="rSub"></div><div class="orn">❦ ❦ ❦</div><div id="rTxt"></div><div id="rBtns"><button id="rHome" onclick="rollHome()">⟵ Hauptmenü</button><button id="rSkip" onclick="rollSkip()">Überspringen</button><button id="rNext" onclick="rollNext()">Weiter ▶</button></div></div></div><div class="rRod"></div></div></div>
 </body>
 </html>
